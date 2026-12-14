@@ -398,11 +398,20 @@ G.blindtest={name:'Blindtest',tag:'années 90 et 2000',c:'#ff3d8b',icon:'note',d
 
 /* Paroles manquantes */
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const LYQ={};
+function autoPick(L,rand){const ls=lines(L.full).filter(x=>!/^[\[(].*[\])]$/.test(x));if(ls.length<4)return;const nz=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').trim();let k;
+ if(rand)k=2+Math.floor(Math.random()*Math.max(1,ls.length-4));
+ else{const c={};ls.forEach(x=>{const n=nz(x);c[n]=(c[n]||0)+1});let best=null;ls.forEach((x,i)=>{const n=nz(x);if(i>=2&&c[n]>=2&&(!best||c[n]>c[nz(ls[best])]))best=i});k=best??Math.max(2,Math.floor(ls.length/3))}
+ L.full=ls.join('\n');L.pick=k;L.a=ls.slice(k-2,k).join('\n');L.b=ls.slice(k,k+2).join('\n')}
+async function fetchLyrics(i){const p=PAR[i],L=lyr(i);if(LYQ[p[2]])return;LYQ[p[2]]=1;
+ const art=p[1].split(' et ')[0],tries=['track_name='+encodeURIComponent(p[0].replace(/’/g,"'"))+'&artist_name='+encodeURIComponent(art),'q='+encodeURIComponent(p[0].replace(/’/g,"'")+' '+art)];
+ for(const q of tries){try{const r=await fetch('https://lrclib.net/api/search?'+q);if(!r.ok)continue;const j=await r.json();const h=Array.isArray(j)&&j.find(x=>x&&typeof x.plainLyrics==='string'&&x.plainLyrics.trim());if(h){if(!L.a&&!L.b){L.full=h.plainLyrics;autoPick(L,false);save();if(cur==='paroles')render()}return}}catch(e){}}
+ LYQ[p[2]]=2;if(cur==='paroles')render()}
 const lyr=i=>(S.lyr||(S.lyr={}))[PAR[i][2]]||(S.lyr[PAR[i][2]]={a:'',b:'',cut:15});
 G.paroles={name:'Paroles manquantes',tag:'à toi de chanter',c:'#ffd23f',icon:'mic',desc:'La musique s’arrête, ton équipe chante la suite.',
- rules:'L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Avant la soirée, passe par « Préparer » : colle la chanson entière, clique sur la ligne à faire deviner et règle la coupe.',
+ rules:'Les paroles se chargent toutes seules (le refrain est choisi automatiquement, « Autre passage » en tire un autre). L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Si une chanson n’a pas de paroles, « Préparer » permet de les coller à la main.',
  st:()=>({i:0,team:0,rev:false,edit:false}),
- view(st){const p=PAR[st.i],t=S.teams[st.team%S.teams.length],q=`${p[1]} ${p[0]}`,L=lyr(st.i);preview(q,p[2]);if(PAR[st.i+1])preview('',PAR[st.i+1][2]);
+ view(st){const p=PAR[st.i],t=S.teams[st.team%S.teams.length],q=`${p[1]} ${p[0]}`,L=lyr(st.i);if(!L.a&&!L.b)fetchLyrics(st.i);preview(q,p[2]);if(PAR[st.i+1])preview('',PAR[st.i+1][2]);
   if(st.edit)return shell('paroles',`<p class="kick">Préparation · ${esc(p[0])} · ${esc(p[1])}</p>
 <p class="note">À faire avant la soirée, pas devant les invités. Lance l’extrait et clique « Couper ici » juste avant la phrase à deviner. Colle ensuite les paroles entendues avant la coupe, puis celles à deviner.</p>
 <div class="row"><div><p class="mid">Lecture : <span id="ptime">0.0 s</span></p><p>Coupe réglée à <b>${L.cut.toFixed(1)} s</b></p></div></div>
@@ -413,14 +422,15 @@ ${lines(L.full).length?`<div class="lines">${lines(L.full).map((l,k)=>btn('pick'
    `${btn('pplay',player.paused?'▶ Écouter l’extrait':'❚❚ Pause','yel')}${btn('setcut','✂ Couper ici','pri')}${btn('test','Tester la coupe')}<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(q+' paroles')}" target="_blank" rel="noopener">Chercher les paroles</a>${btn('edit','Terminé','')}`);
   const hasL=L.a||L.b;
   return shell('paroles',`<p class="kick">À vous : <b style="background:${COL[t.c%COL.length]};color:#111;padding:0 .4em;border-radius:8px">${esc(t.n)}</b> · chanson ${st.i+1} sur ${PAR.length}</p><p class="big">${esc(p[0])}</p><p class="mid">${esc(p[1])}</p>
-${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p><p class="mid ${st.rev?'ans':'hid'}">${st.rev?esc(L.b).replace(/\n/g,'<br>')+' »':'La suite est cachée'}</p></div>`:`<p class="note">Pas encore de paroles pour cette chanson : clique « Préparer » pour les ajouter. En attendant, l’extrait s’arrête quand même à la coupe.</p>`}
+${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p><p class="mid ${st.rev?'ans':'hid'}">${st.rev?esc(L.b).replace(/\n/g,'<br>')+' »':'La suite est cachée'}</p></div>`:`<p class="note">${LYQ[p[2]]===2?'Paroles introuvables automatiquement pour cette chanson : clique « Préparer » pour les coller.':'Chargement des paroles…'}</p>`}
 <p class="note">${noPrev(p[2])?LOCALMSG:''}</p>`,
-   `${nav(st.i,PAR.length)}${btn('play',player.paused?'▶ Jouer jusqu’à la coupe':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler et écouter la suite','')}${btn('edit','✎ Préparer','ghost')}`,[1,2])},
+   `${nav(st.i,PAR.length)}${btn('play',player.paused?'▶ Jouer jusqu’à la coupe':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler et écouter la suite','')}${hasL?btn('repick','Autre passage','ghost'):''}${btn('edit','✎ Préparer','ghost')}`,[1,2])},
  act:{next(st){player.pause();cutAt=null;st.rev=false;if(st.i<PAR.length-1){st.i++;st.team=(st.team+1)%S.teams.length}else fin()},prev(st){player.pause();cutAt=null;st.rev=false;if(st.i>0){st.i--;st.team=(st.team-1+S.teams.length)%S.teams.length}},
   async play(st){if(!player.paused){player.pause();cutAt=null;return}const p=PAR[st.i],L=lyr(st.i);st.rev=false;await playClip(`${p[1]} ${p[0]}`,p[2],0,L.cut,()=>{render();timer(20);toast('À vous de chanter !')})},
   async rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding();const p=PAR[st.i],L=lyr(st.i);await playClip(`${p[1]} ${p[0]}`,p[2],L.cut)}else player.pause()},
   edit(st){st.edit=!st.edit;player.pause();cutAt=null},
   async pplay(st){if(!player.paused){player.pause();return}const p=PAR[st.i];await playClip(`${p[1]} ${p[0]}`,p[2],0)},
+  repick(st){const L=lyr(st.i);if(L.full){autoPick(L,true);st.rev=false}},
   pick(st,v){const L=lyr(st.i),ls=lines(L.full),k=+v;L.pick=k;L.a=ls.slice(Math.max(0,k-2),k).join('\n');L.b=ls.slice(k,k+2).join('\n')},
   setcut(st){if(!player.src){toast('Lance d’abord l’extrait');return 'keep'}lyr(st.i).cut=Math.max(1,Math.round(player.currentTime*2)/2);toast('Coupe à '+lyr(st.i).cut+' s')},
   async test(st){const p=PAR[st.i],L=lyr(st.i);await playClip(`${p[1]} ${p[0]}`,p[2],Math.max(0,L.cut-6),L.cut,()=>toast('Coupé !'))}}};
