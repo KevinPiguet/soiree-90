@@ -209,6 +209,14 @@ textarea{font:max(16px,1em) Rubik,sans-serif;width:100%;padding:.5em .7em;border
  body.fit .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--k)*1.6vh)}
  body.fit .tile .lab{padding:calc(var(--k)*1vh) 12px}body.fit .tile .lab svg{width:min(44px,5vh);height:min(44px,5vh)}body.fit .tile p{font-size:.8em;padding:2px 12px 1.2vh;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  body.fit .htitle h1{font-size:calc(var(--k)*clamp(26px,6vh,64px))}
+ body.fit main>section.band>.wrap.hgrid{max-width:min(2100px,96vw)}
+ body.fit .tiles{flex:1 1 auto;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+ body.fit .tile{min-height:0}body.fit .tile p{flex:none}
+ body.fit .tile .lab{flex-direction:column;align-items:flex-start;gap:calc(var(--k)*.6vh);padding:calc(var(--k)*1.2vh) 14px}
+ body.fit .tile h3{font-size:calc(var(--k)*clamp(15px,2.3vh,28px));line-height:1.05;hyphens:manual;overflow-wrap:normal;word-break:normal}
+ body.fit .tile p{font-size:calc(var(--k)*clamp(13px,2.05vh,25px));line-height:1.3;padding:0;margin:calc(var(--k)*1vh) 14px;-webkit-line-clamp:6}
+ .spbox .ok-msg{display:block}
+ @media (max-height:850px){body.fit .hl>.note{display:none}}
  body.fit .panel{padding:calc(var(--k)*clamp(10px,1.8vh,26px))}
  body.fit .hr .sec h2{font-size:calc(var(--k)*clamp(18px,3.2vh,34px))}
 }
@@ -1339,7 +1347,7 @@ function ranking(){const sorted=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a
  return `<section class="band"><div class="wrap panel"><div class="sec"><h2>${sorted[0].s===0?'Le classement':sorted[1]&&sorted[1].s===sorted[0].s?'Égalité en tête !':'En tête : '+esc(sorted[0].n)}</h2>${btn('resetsc','Remettre à zéro','ghost')}</div><div class="rank">${sorted.map(t=>`<div class="r"><span>${esc(t.n)}</span><div class="bar" style="--c:${COL[t.c%COL.length]};width:${Math.max(4,t.s/max*100)}%"></div><span class="sc">${t.s}</span></div>`).join('')}</div></div></section>`}
 
 let cur='accueil',LASTK='',LASTR='';
-function fitAll(){document.querySelectorAll('body.fit .stage,body.fit .hl,body.fit .hr').forEach(el=>{let k=1;el.style.setProperty('--k',1);for(let i=0;i<16&&el.scrollHeight>el.clientHeight+1;i++){k-=.05;el.style.setProperty('--k',k.toFixed(2))}})}
+function fitAll(){document.querySelectorAll('body.fit .stage,body.fit .hl,body.fit .hr').forEach(el=>{let k=1;el.style.setProperty('--k',1);for(let i=0;i<16&&el.scrollHeight>el.clientHeight+1;i++){k-=.05;el.style.setProperty('--k',k.toFixed(2))}});document.querySelectorAll('body.fit .tile p').forEach(p=>{p.style.webkitLineClamp='';p.style.maxHeight='';const cs=getComputedStyle(p),lh=parseFloat(cs.lineHeight)||20,av=p.parentElement.getBoundingClientRect().bottom-p.getBoundingClientRect().top-parseFloat(cs.marginBottom||0)-4,n=Math.max(1,Math.floor(av/lh));if(p.scrollHeight>n*lh+2){p.style.webkitLineClamp=n;p.style.maxHeight=(n*lh)+'px'}})}
 addEventListener('resize',()=>fitAll());document.addEventListener('load',e=>{if(e.target.tagName==='IMG')fitAll()},true);document.fonts&&document.fonts.ready.then(()=>fitAll());
 function render(){
  const id=location.hash.slice(1)||'accueil';
