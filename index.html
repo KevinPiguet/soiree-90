@@ -147,6 +147,7 @@ textarea{font:max(16px,1em) Rubik,sans-serif;width:100%;padding:.5em .7em;border
 .buzz:active{transform:translateY(8px);box-shadow:0 2px 0 var(--sh)}
 .buzz[disabled]{opacity:.5}
 @media(max-width:760px){.roomgrid{grid-template-columns:1fr}.qr{max-width:240px}}
+.lines{display:grid;gap:6px;max-height:40vh;overflow:auto;padding:4px}.lines button{justify-content:flex-start;text-align:start;box-shadow:none;min-height:40px;border-width:2px;font-weight:500}.lines .on{background:var(--yel);color:#111}
 .price{font-family:Bungee,sans-serif;font-size:clamp(44px,7vw,120px);color:var(--pink);line-height:1}
 .rank{display:grid;gap:12px}
 .rank .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-weight:700}
@@ -396,14 +397,17 @@ G.blindtest={name:'Blindtest',tag:'années 90 et 2000',c:'#ff3d8b',icon:'note',d
  }};
 
 /* Paroles manquantes */
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const lyr=i=>(S.lyr||(S.lyr={}))[PAR[i][2]]||(S.lyr[PAR[i][2]]={a:'',b:'',cut:15});
 G.paroles={name:'Paroles manquantes',tag:'à toi de chanter',c:'#ffd23f',icon:'mic',desc:'La musique s’arrête, ton équipe chante la suite.',
- rules:'L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Avant la soirée, passe par « Préparer » pour coller le début et la suite des paroles de chaque chanson et régler la coupe.',
+ rules:'L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Avant la soirée, passe par « Préparer » : colle la chanson entière, clique sur la ligne à faire deviner et règle la coupe.',
  st:()=>({i:0,team:0,rev:false,edit:false}),
  view(st){const p=PAR[st.i],t=S.teams[st.team%S.teams.length],q=`${p[1]} ${p[0]}`,L=lyr(st.i);preview(q,p[2]);if(PAR[st.i+1])preview('',PAR[st.i+1][2]);
   if(st.edit)return shell('paroles',`<p class="kick">Préparation · ${esc(p[0])} · ${esc(p[1])}</p>
 <p class="note">À faire avant la soirée, pas devant les invités. Lance l’extrait et clique « Couper ici » juste avant la phrase à deviner. Colle ensuite les paroles entendues avant la coupe, puis celles à deviner.</p>
 <div class="row"><div><p class="mid">Lecture : <span id="ptime">0.0 s</span></p><p>Coupe réglée à <b>${L.cut.toFixed(1)} s</b></p></div></div>
+<label for="ly-full" class="kick">Colle ici toute la chanson, puis clique sur la ligne à faire deviner</label><textarea id="ly-full" data-ly="full" rows="5">${esc(L.full||'')}</textarea>
+${lines(L.full).length?`<div class="lines">${lines(L.full).map((l,k)=>btn('pick',esc(l),k===L.pick?'on':'',k)).join('')}</div><p class="note">Les 2 lignes avant s’affichent, la ligne choisie et la suivante sont cachées. Tu peux retoucher en dessous.</p>`:''}
 <label for="ly-a" class="kick">Début des paroles (affiché)</label><textarea id="ly-a" data-ly="a" rows="3">${esc(L.a)}</textarea>
 <label for="ly-b" class="kick">Paroles à deviner (cachées)</label><textarea id="ly-b" data-ly="b" rows="3">${esc(L.b)}</textarea>`,
    `${btn('pplay',player.paused?'▶ Écouter l’extrait':'❚❚ Pause','yel')}${btn('setcut','✂ Couper ici','pri')}${btn('test','Tester la coupe')}<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(q+' paroles')}" target="_blank" rel="noopener">Chercher les paroles</a>${btn('edit','Terminé','')}`);
@@ -417,6 +421,7 @@ ${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p>
   async rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding();const p=PAR[st.i],L=lyr(st.i);await playClip(`${p[1]} ${p[0]}`,p[2],L.cut)}else player.pause()},
   edit(st){st.edit=!st.edit;player.pause();cutAt=null},
   async pplay(st){if(!player.paused){player.pause();return}const p=PAR[st.i];await playClip(`${p[1]} ${p[0]}`,p[2],0)},
+  pick(st,v){const L=lyr(st.i),ls=lines(L.full),k=+v;L.pick=k;L.a=ls.slice(Math.max(0,k-2),k).join('\n');L.b=ls.slice(k,k+2).join('\n')},
   setcut(st){if(!player.src){toast('Lance d’abord l’extrait');return 'keep'}lyr(st.i).cut=Math.max(1,Math.round(player.currentTime*2)/2);toast('Coupe à '+lyr(st.i).cut+' s')},
   async test(st){const p=PAR[st.i],L=lyr(st.i);await playClip(`${p[1]} ${p[0]}`,p[2],Math.max(0,L.cut-6),L.cut,()=>toast('Coupé !'))}}};
 
@@ -693,7 +698,7 @@ function act(name,v,el){
  save();render();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){e.preventDefault();act(b.dataset.act,b.dataset.v||'',b)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.matches('input[type=file][data-k]')){addFiles(t.files,t.dataset.k);t.value=''}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ly==='full'){render();return}if(t.matches('input[type=file][data-k]')){addFiles(t.files,t.dataset.k);t.value=''}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.me){ME[t.dataset.me]=t.dataset.me==='code'?t.value.toUpperCase():t.value.trim();saveMe();return}if(t.dataset.ard){gs('manette',G.manette.st).txt=t.value;save();return}if(t.dataset.ly){lyr(S.g.paroles.i)[t.dataset.ly]=t.value;save();return}if(t.dataset.team!==undefined){const tm=S.teams[+t.dataset.team];if(tm){tm.n=t.value.trim()||'Équipe '+(+t.dataset.team+1);save();board()}}});
 document.addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d)d.classList.remove('over')});
