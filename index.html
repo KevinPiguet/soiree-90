@@ -1455,6 +1455,7 @@ const KEY='soiree90';
 let S;
 const fresh=()=>({teams:[{n:'Les Tamagotchis',c:0,s:0},{n:'Les Pogs',c:1,s:0},{n:'Les Minikeums',c:2,s:0}],log:[],g:{}});
 function boot(d){
+  [QUIZ_ALL,REP_ALL,DA_ALL,ENIG_ALL,FRED_ALL,REBUS].forEach(A=>{const seen=new Set();const r=A.filter(x=>{if(!x)return false;const k=String(x[0]).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');if(seen.has(k))return false;seen.add(k);return true});A.length=0;A.push(...r)});
   S=d&&d.teams?d:null;
   if(!S){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   if(!S||!Array.isArray(S.teams)||!S.teams.length)S=fresh();
@@ -1753,9 +1754,9 @@ function parDraw(st){const c=cfg('paroles'),used=new Set((st.h||[]).map(x=>x.id)
 /* ---------- karaoké synchronisé : paroles LRCLIB horodatées + audio complet (YouTube Music, invisible) ---------- */
 const PIPED=['https://api.piped.private.coffee','https://pipedapi.ducks.party'];
 let YTP=null,YTR=null,KRAF=0,KCUT=null,KCB=null,KSTOP=null;
-function ytLoad(){if(YTR)return YTR;YTR=new Promise((res,rej)=>{const t=setTimeout(()=>{YTR=null;rej(new Error('yt'))},12000);window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player('ytbox',{width:200,height:200,playerVars:{controls:0,disablekb:1,playsinline:1,fs:0,rel:0},events:{onReady:()=>{clearTimeout(t);res(YTP)},onStateChange:e=>{document.body.classList.toggle('playing',e.data===1);if(e.data===1||e.data===2)kTick()}}})};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(t);YTR=null;rej(new Error('yt'))};document.head.appendChild(s)});return YTR}
+function ytLoad(){if(YTR)return YTR;YTR=new Promise((res,rej)=>{const t=setTimeout(()=>{YTR=null;rej(new Error('yt'))},12000);window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player('ytbox',{width:200,height:200,playerVars:{controls:0,disablekb:1,playsinline:1,fs:0,rel:0},events:{onReady:()=>{clearTimeout(t);res(YTP)},onStateChange:e=>{document.body.classList.toggle('playing',e.data===1);if(e.data===0&&YTCLIP){YTCLIP=false;render()}if(e.data===1||e.data===2)kTick()}}})};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(t);YTR=null;rej(new Error('yt'))};document.head.appendChild(s)});return YTR}
 const ytPlaying=()=>{if(SP.mode==='kara'&&SP.playing)return true;try{return YTP&&YTP.getPlayerState&&YTP.getPlayerState()===1}catch(e){return false}};
-function ytStop(){if(SP.mode==='kara')spPause();try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}KCUT=null;KSTOP=null;clearTimeout(KRAF)}
+function ytStop(){YTCLIP=false;if(SP.mode==='kara')spPause();try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}KCUT=null;KSTOP=null;clearTimeout(KRAF)}
 async function ytFind(p,dur){const q=encodeURIComponent(p.a.split(/ et | feat\.? | & |, /i)[0]+' '+p.t);
  for(const a of PIPED){try{const c=new AbortController();setTimeout(()=>c.abort(),7000);const r=await fetch(a+'/search?q='+q+'&filter=music_songs',{signal:c.signal});if(!r.ok)continue;const j=await r.json();const it=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).slice(0,6);if(!it.length)continue;
   let best=it[0];if(dur)best=it.slice().sort((x,y)=>Math.abs((x.duration||0)-dur)-Math.abs((y.duration||0)-dur))[0];if(dur&&Math.abs((best.duration||0)-dur)>6)return '';return best.url.split('v=')[1].split('&')[0]}catch(e){}}
@@ -1856,10 +1857,18 @@ const wimgTag=(key,o)=>{wikiImg(key,o);return WIMG[key]?`<img class="cover wimg"
 const QIMG={hp:'Harry Potter',sda:'Le Seigneur des anneaux',sw:'Star Wars',marvel:'super-héros',disney:'Disney',cine:'film',ser:'série télévisée',tv:'émission de télévision',da:'série d’animation',mus:'chanteur',jeu:'jeu vidéo'};
 const qcmImg=d=>{const a=d[1][d[2]],c=QIMG[d[5]];if(!c||/^[\d\s.,%°]+$/.test(a)||a.length<3||/^(oui|non|vrai|faux)$/i.test(a))return'';return wimgTag('q:'+a+'|'+d[5],{fr:a+(c&&!a.toLowerCase().includes(c.toLowerCase())?' '+c:'')})};
 const titleImg=(a,cat)=>wimgTag('t:'+a,{fr:a+' '+({film:'film',serie:'série télévisée','dessin anime':'animation','jeu video':'jeu vidéo',chanson:'chanson',expression:''}[cat]??'film')});
+/* Extraits audio des répliques : vidéos YouTube vérifiées, jouées dans le lecteur caché */
+const REPYT=[["Okaaayyy !","L48rDuvgYKk"],["Il s’appelle Juste Leblanc.","vc4mzD76zBg"],["Hasta la vista, baby.","D9HSPW6lMHM"],["Je suis le roi du monde !","ItjXTieWKyI"],["La vie, c’est comme une boîte de chocolats","2MmjmhSCXNE"],["Vers l’infini et au-delà !","hUxRkuL_LMU"],["Houston, nous avons un problème.","ZM3e5Rj8BCE"],["Mon précieux","L48JtY2tdqU"],["Vous ne passerez pas !","LtJ51d1rTbA"],["Wilsoooon !","MBNjWJwp8eo"],["Un grand pouvoir implique de grandes responsabilités.","CmU7jhIQqDI"],["La première règle du Fight Club","iLQgiqLV7k4"],["Il n’y a pas de cuillère.","qASdcPc9bbc"],["Joey ne partage pas la nourriture !","k7hFtlcUXEg"],["Pivot ! Pivot !","L_PWbnHABsM"],["Ils ont tué Kenny !","Cn1LZdrL6es"],["Comment est votre blanquette ?","mwHJCiJy9qk"],["Un whisky ? Juste un doigt","AFjiMUc6548"],["Dobby est libre !","JSnTTNKmgmE"],["Il ne peut en rester qu’un !","0ClB_7bfX50"],["Merci la gueuse","f-ZoshHC6WA"],["Oublie que t’as aucune chance, vas-y, fonce !","syJCMxz15KU"],["J’aime me beurrer la biscotte.","H6mZBrQc8EI"],["C’est une bonne situation, ça, scribe ?","bzx2EmVSJaY"],["Jusqu’ici tout va bien.","AyKookhlYeA"],["Je reviendrai.","QxMuu0geM-8"],["E.T. téléphone maison.","BfzDf-jG1-8"],["Fuyez, pauvres fous !","HBZBtTAH4r8"],["Une offre qu’il ne pourra pas refuser","_Bu9iUn2LTE"],["Nom de Zeus !","ByzB0rWuLTQ"],["Souviens-toi de qui tu es.","rVPqprPvv38"],["Bienvenue dans le monde réel.","buz7P6oKvDY"],["C’est à moi que tu parles ?","t7aMkW2Ilx8"],["Tu es un sorcier, Harry.","A2oOTUO7FFk"],["Monde de merde !","CZuPA9fYSWA"],["Il va nous falloir un plus gros bateau.","ZAIHFWCZDws"],["Dis bonjour à mon petit ami !","u7HX0p1Vid8"],["Non, je suis ton père.","_w2IDfX9RVc"],["Adrienne !","xbYmpuRzj3M"],["Pourquoi tant de sérieux ?","eBfG0aRyq6A"],["Force et honneur !","AZa9ae0Oz9g"]];
+const rnorm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const REPYTN=REPYT.map(([q,id])=>[rnorm(q),id]);
+const repYt=q=>{const n=rnorm(q);if(n.length<4)return null;const h=REPYTN.find(([k])=>n.startsWith(k)||k.startsWith(n));return h?h[1]:null};
+let YTCLIP=false;
+const repBtn=q=>{const y=repYt(q);return y?btn('rplay',YTCLIP===y?'⏹ Couper la scène':'🔊 Écouter la scène','',y):''};
+const clipStop=()=>{if(YTCLIP){YTCLIP=false;try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}}};
 const repImg=d=>{const y=(d[3].match(/\((\d{4})\)/)||['',''])[1];return wimgTag('rep:'+d[0],{search:d[1][d[2]]+(y?' '+y+' film':'')})};
 /* Quiz & répliques */
 function choiceView(id,D,st,lab,top=''){if(st.i>=D.length)st.i=0;const d=D[st.i];if(!d)return shell(id,top+'<p class="mid">Aucune question ici.</p>','');const lv=d[4]||1,p=cfg(id).pts==='one'?1:lv;return shell(id,top+`<span class="pts">${LVN[lv]} · ${p} pt${p>1?'s':''}</span><p class="kick">${lab} ${st.i+1} sur ${D.length}${d[5]?' · '+QTH[d[5]]:''}</p><p class="mid">${esc(d[0])}</p><div class="choices">${d[1].map((c,k)=>{const who=NET.peer&&st.rev&&NET.cur&&NET.cur.mode==='choice'?S.teams.map((t,i)=>teamAnswer(NET.cur.key,i)!==null&&+teamAnswer(NET.cur.key,i)===k?`<b style="--c:${COL[t.c%COL.length]}">${esc(t.n)}</b>`:'').join(''):'';return `<div class="choice ${st.rev?(k===d[2]?'ok':'no'):''}" style="--c:${COL[k]}"><i>${L[k]}</i>${esc(c)}${who?`<span class="chs">${who}</span>`:''}</div>`}).join('')}</div>${st.rev?`<div class="row">${id==='repliques'?repImg(d):''}<p class="ok-msg">${esc(d[3])}</p></div>`:''}`,
- `${nav(st.i,D.length)}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${tmBtn(id)}`,[p])}
+ `${nav(st.i,D.length)}${id==='repliques'?repBtn(d[0]):''}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${tmBtn(id)}`,[p])}
 const fin=()=>{const g0=S.g[cur];if(g0&&SETUP[cur]){g0.ready=false;save()}location.hash='classement';setTimeout(()=>toast('Fin du jeu ! Place au classement'),50)};
 const choiceAct=D=>({next(st){if(st.i<D.length-1){st.i++;st.rev=false}else fin()},prev(st){if(st.i>0){st.i--;st.rev=false}},rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding()}}});
 /* Quiz night : plusieurs formats */
@@ -1978,7 +1987,7 @@ G.quiz={name:'Quiz night',tag:'plusieurs formats',c:'#3d7bff',icon:'q',lv:1,desc
   const nav2=`${st.i>0?btn('prev','◀ Précédent'):''}${btn('next',st.i+1>=n?'Terminer ▶':'Suivant ▶','pri')}`;
   if(it.f==='qcm'||it.f==='rep'){const d=it.d;
    return shell('quiz',badge+head+`<p class="mid">${esc(d[0])}</p><div class="choices">${d[1].map((ch,k)=>{const who=NET.peer&&st.rev&&NET.cur&&NET.cur.mode==='choice'?S.teams.map((t,i)=>teamAnswer(NET.cur.key,i)!==null&&+teamAnswer(NET.cur.key,i)===k?`<b style="--c:${COL[t.c%COL.length]}">${esc(t.n)}</b>`:'').join(''):'';return `<div class="choice ${st.rev?(k===d[2]?'ok':'no'):''}" style="--c:${COL[k]}"><i>${L[k]}</i>${esc(ch)}${who?`<span class="chs">${who}</span>`:''}</div>`}).join('')}</div>${st.rev?`<div class="row">${it.f==='rep'?repImg(d):qcmImg(d)}<p class="ok-msg">${esc(d[3])}</p></div>`:''}`,
-    `${nav2}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${tmBtn('quiz')}`,[p])}
+    `${nav2}${it.f==='rep'?repBtn(d[0]):''}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${tmBtn('quiz')}`,[p])}
   if(it.f==='rebus')return shell('quiz',badge+head+`<p class="rebus">${esc(it.q)}</p><p class="note">${it.cat==='expression'?'Quelle expression se cache derrière ces emojis ?':'Quel titre ('+esc(it.cat==='jeu video'?'jeu vidéo':it.cat==='dessin anime'?'dessin animé':it.cat==='serie'?'série':it.cat)+') se cache derrière ces emojis ?'}</p>${st.rev?`<div class="row">${it.cat!=='expression'?titleImg(it.a,it.cat):''}<p class="big">${esc(it.a)}</p></div>`:'<p class="big hid">Réponse cachée</p>'}`,`${nav2}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${tmBtn('quiz')}`,[p]);
   if(it.f==='enig')return shell('quiz',badge+head+`<p class="mid">${esc(it.q)}</p>${st.rev?`<p class="big">${esc(it.a)}</p>`:'<p class="big hid">Réponse cachée</p>'}`,`${nav2}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${tmBtn('quiz')}`,[p]);
   const showA=!(it.g||genArt(it.a));preview('',it.id);
@@ -2313,6 +2322,8 @@ function act(name,v,el){
  if(name==='pt'){const [i,p]=v.split(',').map(Number);award(i,p);return}
  if(name==='timer'){timer(+v);return}
  if(name==='tmc'){tmCtl(v);return}
+ if(name==='rplay'){if(YTCLIP===v){clipStop();render();return}try{player.pause()}catch(e){}if(SP.playing)spPause();SP.mode=null;ytLoad().then(p=>{YTCLIP=v;p.loadVideoById({videoId:v,startSeconds:0});p.unMute&&p.unMute();p.setVolume&&p.setVolume(100);render()}).catch(()=>toast('YouTube ne répond pas'));return}
+ if(YTCLIP&&['next','prev','restart','go','start'].includes(name))clipStop();
  if(name==='openroom'){openRoom();return}
  if(name==='lvl'){setLvl(v);save();render();return}
  if(SETUP[cur]&&setupAct(name,v)){save();render();return}
