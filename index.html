@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soirée années 90</title>
+<title>Soirée années 90 et 2000</title>
 <meta name="claude:search" content="Une appli de jeux de soirée sur le thème des années 90 et 2000, pensée pour être projetée sur une télé. Huit jeux en équipes avec tableau des scores et chrono : blindtest, paroles manquantes, fredonne-le, quiz nostalgie, devine le dessin animé, juste prix en francs, répliques cultes et mime en trois manches. Look rétro façon autocollants et télé cathodique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -71,6 +71,7 @@ footer#board{flex:none;position:sticky;bottom:0;background:#111;color:#fff;paddi
 details.rules{margin-inline-start:auto;max-width:44em}
 details.rules summary{cursor:pointer;font-weight:700;background:#111;color:#fff;border-radius:999px;padding:.35em 1em;list-style:none;min-height:44px;display:flex;align-items:center}
 details.rules[open] summary{margin-bottom:8px}
+details.pick{margin-bottom:10px}details.pick summary{cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:.5em;border:3px solid var(--line);border-radius:999px;padding:.3em 1em;min-height:44px;background:#fff;list-style:none}details.pick summary::after{content:"▾"}details.pick[open] summary{margin-bottom:8px}details.pick .pills{margin-bottom:6px}
 details.rules p{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px 16px;margin:0}
 .stage{background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:8px 8px 0 var(--sh);padding:clamp(18px,3vw,44px);min-height:38vh;display:flex;flex-direction:column;gap:14px;justify-content:center;position:relative}
 .kick{font-weight:700;color:var(--soft);font-size:clamp(1em,1.3vw,1.4em)}
@@ -93,6 +94,7 @@ details.rules p{background:var(--card);border:3px solid var(--line);border-radiu
 .award .t button{min-height:40px;padding:0 .7em;box-shadow:2px 2px 0 var(--sh)}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pills button[aria-pressed=true]{background:#111;color:var(--yel)}
+.pills .kick{align-self:center;margin:0 4px 0 0}.ghead .lv{flex-basis:100%;margin-top:6px}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .choice{display:flex;align-items:center;gap:14px;border:3px solid var(--line);border-radius:18px;padding:14px 18px;font-size:clamp(18px,1.8vw,30px);font-weight:700;background:var(--card);transition:opacity .3s,transform .3s}
 .choice i{font-style:normal;font-family:Bungee,sans-serif;background:var(--c);color:#111;border:3px solid var(--line);border-radius:12px;width:1.9em;height:1.9em;display:grid;place-items:center;flex:none}
@@ -161,7 +163,7 @@ textarea{font:max(16px,1em) Rubik,sans-serif;width:100%;padding:.5em .7em;border
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#accueil">Soirée <span>90</span></a>
+  <a class="logo" href="#accueil">Soirée <span>90·2000</span></a>
   <nav>
     <a class="btn" href="#accueil">Les jeux</a>
     <a class="btn" href="#classement">Classement</a>
@@ -182,6 +184,29 @@ const COL=['#ff3d8b','#ffd23f','#3d7bff','#ff8a1f','#9be15d','#c084fc'];
 const L='ABCD';
 
 /* ---------- contenu ---------- */
+/* Niveaux : 1 Facile, 2 Moyen, 3 Difficile. 0 = Mélange (tout). */
+const LVN=['Mélange','Facile','Moyen','Difficile'];
+/* Playlists Deezer (éditoriales ou publiques) : manches sans fin, le niveau vient de la popularité du morceau */
+const PLS={
+ h90:{n:'Hits des années 90',id:878989033},
+ h00:{n:'Hits des années 2000',id:248297032},
+ fr90:{n:'Chanson française 90',id:1051470831},
+ fr00:{n:'Chanson française 2000',id:713806955},
+ party00:{n:'Soirée 2000',id:1977689462},
+ dance90:{n:'Dance 90',id:4135981802},
+ euro:{n:'Eurodance',id:1251129741},
+ rap90:{n:'Rap des années 90',id:1182010551},
+ rap00:{n:'Rap des années 2000',id:4676814864},
+ boys:{n:'Boys bands',id:5052700044},
+ doro:{n:'Génériques Club Dorothée',id:16021187883,g:1},
+ da:{n:'Génériques dessins animés',id:12537130863,g:1},
+ ser:{n:'Génériques de séries',id:3914810122,g:1},
+ tv:{n:'Génériques télé cultes',id:13969253601,g:1},
+ tv2:{n:'Séries et émissions',id:14297373881,g:1},
+ film90:{n:'Musiques de films 90',id:6223140704},
+ film00:{n:'Musiques de films 2000',id:6478306844},
+ disney:{n:'Disney',id:613860315}
+};
 const BT=[
  {n:'Génériques de dessins animés',g:true,items:[
   ['Les Chevaliers du Zodiaque','Bernard Minet',8134110],['Dragon Ball Z','Bernard Minet',97642098],['Pokémon','« Attrapez-les tous »',1263897672],['Sailor Moon','Bernard Minet',96816986],['Olive et Tom','générique français',16978466],['Code Lyoko','« Un monde sans danger »',617551662],['Totally Spies','générique français',2466631465],['Inspecteur Gadget','Jacques Cardona',81670580],['Nicky Larson','Jean-Paul Césari',97792162],['Ken le Survivant','Bernard Minet',872371102]]},
@@ -190,72 +215,304 @@ const BT=[
  {n:'Tubes de l’été',items:[
   ['Macarena','Los del Río',990761],['Mambo No. 5','Lou Bega',434625962],['Aserejé (The Ketchup Song)','Las Ketchup',476739462],['Blue (Da Ba Dee)','Eiffel 65',89629797],['Barbie Girl','Aqua',1115044],['Livin’ la Vida Loca','Ricky Martin',13704591],['Saturday Night','Whigfield',6907036],['Daddy DJ','Daddy DJ',3477676331],['Dragostea din tei','O-Zone',1411240392],['Coco Jamboo','Mr. President',3843390961]]},
  {n:'Pop française 2000',items:[
-  ['Près de moi','Lorie',955945],['Moi… Lolita','Alizée',506372122],['J’attends l’amour','Jenifer',880666],['La Musique','Star Academy',2186054],['Cassé','Nolwenn Leroy',1095798],['Hey Oh','Tragédie',797462542],['Stach Stach','Bratisla Boys',2522792631],['Le Chemin','Kyo',614689],['Tu m’oublieras','Larusso',3528163],['Trackin’','Billy Crawford',2426385555]]}
+  ['Près de moi','Lorie',955945],['Moi… Lolita','Alizée',506372122],['J’attends l’amour','Jenifer',880666],['La Musique','Star Academy',2186054],['Cassé','Nolwenn Leroy',1095798],['Hey Oh','Tragédie',797462542],['Stach Stach','Bratisla Boys',2522792631],['Le Chemin','Kyo',614689],['Tu m’oublieras','Larusso',3528163],['Trackin’','Billy Crawford',2426385555]]},
+ ...['h90','h00','fr90','fr00','doro','da','ser','tv','tv2','dance90','euro','boys','rap90','rap00','party00','film90','film00','disney'].map(k=>({n:PLS[k].n,pl:k,g:!!PLS[k].g}))
 ];
 const PAR=[
  ['Tu m’oublieras','Larusso',3528163],['Aïcha','Khaled',5011456],['Foule sentimentale','Alain Souchon',3132726],['Pour que tu m’aimes encore','Céline Dion',4762933],['Sous le vent','Garou et Céline Dion',871455],['Ma liberté de penser','Florent Pagny',983377],['Allumer le feu','Johnny Hallyday',921379],['Il y a trop de gens qui t’aiment','Hélène Ségara',907396],['Tomber la chemise','Zebda',2277531],['La Tribu de Dana','Manau',907864],['Désenchantée','Mylène Farmer',2425807],['Chanter pour ceux qui sont loin de chez eux','Lââm',1495554532],['Dieu m’a donné la foi','Ophélie Winter',773245],['Femme Like U','K-Maro',2165492407]
 ];
-const FRED=['Les Chevaliers du Zodiaque','Dragon Ball Z','Pokémon','Sailor Moon','Olive et Tom','Inspecteur Gadget','Code Lyoko','Nicky Larson','Macarena','Barbie Girl','Mambo No. 5','Blue (Da Ba Dee)','Wannabe – Spice Girls','Partir un jour – 2Be3','Moi… Lolita – Alizée','Près de moi – Lorie','La Tribu de Dana – Manau','Tomber la chemise – Zebda','Aserejé (The Ketchup Song)','Saturday Night – Whigfield','Dragostea din tei – O-Zone','Le générique de Fort Boyard','Le générique de Friends','Le générique du Prince de Bel-Air','La musique de Tetris','Le thème de Super Mario','Le générique des Simpson','My Heart Will Go On – Céline Dion'];
-const QUIZ=[
- ['En quelle année sort le Nokia 3310 ?',['1997','2000','2003','1995'],1,'Sorti en septembre 2000. Le tien a sûrement encore de la batterie.'],
- ['Quelle entreprise a inventé le Tamagotchi ?',['Nintendo','Sega','Bandai','Hasbro'],2,'Bandai, en 1996 au Japon.'],
- ['Sur MSN Messenger, le « Wizz »…',['envoyait un smiley animé','faisait trembler la fenêtre','bloquait un contact','changeait ton pseudo'],1,'La fenêtre tremblait, et ça énervait tout le monde.'],
- ['Quelle radio a lancé les Skyblogs ?',['NRJ','Fun Radio','Skyrock','Europe 2'],2,'Skyrock, en 2002.'],
- ['Le Bi-Bop, c’était…',['un baladeur CD','un téléphone qui ne captait qu’à côté d’une borne','une console portable','un bonbon qui pique'],1,'Le portable de France Télécom. Il fallait rester à deux pas d’une borne pour appeler.'],
- ['Chez les Pogs, comment s’appelait le palet lourd pour frapper la pile ?',['le kini','le slammy','le boss','le caps'],0,'Le kini, en plastique ou en métal pour les plus riches.'],
- ['Quel est le tout premier Pokémon du Pokédex ?',['Pikachu','Salamèche','Mew','Bulbizarre'],3,'Bulbizarre, numéro 001.'],
- ['Sur quelle chaîne passait le Club Dorothée ?',['France 2','M6','TF1','La Cinq'],2,'TF1, de 1987 à 1997.'],
- ['Quelle émission de 2001 enferme onze candidats dans un loft, sur M6 ?',['Star Academy','Loft Story','Nice People','Koh-Lanta'],1,'Loft Story, sur M6, au printemps 2001.'],
- ['Qui gagne la première Star Academy ?',['Jenifer','Nolwenn Leroy','Olivia Ruiz','Mario'],0,'Jenifer, en janvier 2002.'],
- ['Le 12 juillet 1998, la France bat le Brésil en finale. Score ?',['2-0','1-0','3-0','3-1'],2,'3-0 : Zidane deux fois, Petit à la fin.'],
- ['Dans quelle série croise-t-on Cri-Cri, Johanna et Nicolas ?',['Premiers Baisers','Hélène et les Garçons','Le Miel et les Abeilles','Salut les Musclés'],1,'Hélène et les Garçons, sur TF1.'],
- ['Qui pose les énigmes dans Fort Boyard ?',['Passe-Partout','La Boule','Le Père Fouras','Félindra'],2,'Le Père Fouras, en haut de sa vigie.'],
- ['Qui présentait Le Bigdil ?',['Arthur','Vincent Lagaf’','Jean-Pierre Foucault','Christophe Dechavanne'],1,'Vincent Lagaf’, sur TF1.'],
- ['Diddl, la star des agendas et des blocs-notes, c’est…',['un lapin','un hamster','une souris','un écureuil'],2,'Une souris aux grands pieds.'],
- ['Quand les pièces et billets en euros arrivent-ils dans nos porte-monnaie ?',['1er janvier 1999','1er janvier 2002','1er janvier 2001','1er juillet 2002'],1,'Les pièces et billets arrivent le 1er janvier 2002. Adieu le franc.']
+/* Fredonne-le : [carte, niveau] */
+const FRED_ALL=[
+ ['Pokémon (le générique)',1],['Dragon Ball Z (le générique)',1],['Les Chevaliers du Zodiaque (le générique)',2],['Sailor Moon (le générique)',2],['Olive et Tom (le générique)',2],['Inspecteur Gadget (le générique)',1],['Code Lyoko (le générique)',2],['Nicky Larson (le générique)',3],['Les Simpson (le générique)',1],['Bob l’éponge (le générique)',1],['Totally Spies (le générique)',2],['Les Razmoket (le générique)',3],['Les Mystérieuses Cités d’or (le générique)',2],['Il était une fois… la Vie (le générique)',3],['Ken le Survivant (le générique)',3],
+ ['Friends (le générique)',1],['Le Prince de Bel-Air (le générique)',1],['X-Files (le générique)',1],['Alerte à Malibu (le générique)',2],['Sauvés par le gong (le générique)',3],['Charmed (le générique)',3],['Hélène et les Garçons (le générique)',2],['Buffy contre les vampires (le générique)',3],['Ma sorcière bien-aimée (le générique)',2],['La Famille Addams (le générique)',1],['MacGyver (le générique)',2],['K 2000 (le générique)',2],['Prison Break (le générique)',3],['Desperate Housewives (le générique)',3],['Kaamelott (le générique)',3],
+ ['Fort Boyard (le générique)',1],['Qui veut gagner des millions ? (la musique de suspense)',2],['Questions pour un champion (le générique)',2],['Le JT de TF1 (le générique)',3],['Koh-Lanta (le générique)',2],['Intervilles (le générique)',3],['Des chiffres et des lettres (le générique)',3],['Thalassa (le générique)',3],
+ ['La musique de Tetris',1],['Le thème de Super Mario',1],['La musique de Zelda',2],['La musique de Pac-Man',2],['La musique de Sonic (Green Hill)',3],['Le son du modem 56k',2],['La sonnerie Nokia',1],['Le son de démarrage de Windows XP',3],
+ ['Macarena – Los del Río',1],['Barbie Girl – Aqua',1],['Mambo No. 5 – Lou Bega',1],['Blue (Da Ba Dee) – Eiffel 65',1],['Wannabe – Spice Girls',1],['Partir un jour – 2Be3',2],['Moi… Lolita – Alizée',2],['Près de moi – Lorie',2],['La Tribu de Dana – Manau',2],['Tomber la chemise – Zebda',2],['Aserejé – Las Ketchup',1],['Saturday Night – Whigfield',3],['Dragostea din tei – O-Zone',1],['Coco Jamboo – Mr. President',3],['Freed from Desire – Gala',2],['What Is Love – Haddaway',2],['Rhythm Is a Dancer – Snap!',3],['Be My Lover – La Bouche',3],['Il y a trop de gens qui t’aiment – Hélène Ségara',3],['Ma liberté de penser – Florent Pagny',2],['Allumer le feu – Johnny Hallyday',1],['Pour que tu m’aimes encore – Céline Dion',2],['My Heart Will Go On – Céline Dion',1],['…Baby One More Time – Britney Spears',1],['Toxic – Britney Spears',2],['Crazy in Love – Beyoncé',2],['Hey Ya! – OutKast',2],['Seven Nation Army – The White Stripes',1],['Smells Like Teen Spirit – Nirvana',2],['Wonderwall – Oasis',2],['Zombie – The Cranberries',2],['I Will Survive (version 98 des Bleus)',1],['One More Time – Daft Punk',2],['Around the World – Daft Punk',3],['Lose Yourself – Eminem',3],['Umbrella – Rihanna',2],['Single Ladies – Beyoncé',3],['Poker Face – Lady Gaga',2],['Hips Don’t Lie – Shakira',3],['Gangsta’s Paradise – Coolio',3],['Ice Ice Baby – Vanilla Ice',2],['La Musique – Star Academy',3],['Le Chemin – Kyo',3],['Alors on danse – Stromae',1],['L’Aventurier – Indochine',2],['Les Démons de minuit – Images',2],
+ ['Le Roi Lion : « Hakuna Matata »',1],['Aladdin : « Ce rêve bleu »',2],['La Petite Sirène : « Sous l’océan »',2],['Titanic (la flûte du début)',2],['Star Wars (la marche impériale)',1],['Harry Potter (le thème)',1],['Mission impossible (le thème)',1],['Jurassic Park (le thème)',2],['Le Seigneur des anneaux (la Comté)',3],['Pirates des Caraïbes (le thème)',2],['Retour vers le futur (le thème)',3],['Rocky (le thème)',2],['Ghostbusters',2],['La Panthère rose',1],['Le Bon, la Brute et le Truand',2],['Amélie Poulain (la valse)',3],['Les Choristes : « Vois sur ton chemin »',3]
 ];
-const DA=[
- ['Les Razmoket',['Une bande de bébés qui vivent de grandes aventures dans le jardin.','Leur pire ennemie est une cousine de trois ans, Angelica.','Le chef de la bande s’appelle Tommy Cornichon.']],
- ['Dragon Ball',['Un garçon avec une queue de singe et un bâton qui s’allonge.','Il voyage sur un nuage magique.','Il faut réunir sept boules de cristal.']],
- ['Pokémon',['Tout commence au Bourg Palette.','Un trio de méchants en uniforme qui « s’envole vers d’autres cieux ».','Sacha et son Pikachu.']],
- ['Les Chevaliers du Zodiaque',['Des orphelins entraînés pour protéger une déesse.','Ils portent des armures en bronze, en argent ou en or.','Seiya de Pégase.']],
- ['Sailor Moon',['Un chat noir avec un croissant de lune sur le front.','Une collégienne gaffeuse qui se transforme en guerrière.','« Au nom de la Lune, je vais te punir ! »']],
- ['Inspecteur Gadget',['Sa nièce et son chien font tout le travail à sa place.','Le méchant, on ne voit que sa main et son chat.','« Go-go-gadgeto ! »']],
- ['Totally Spies',['Trois lycéennes de Beverly Hills.','Leur patron s’appelle Jerry et dirige le WOOHP.','Sam, Clover et Alex.']],
- ['Code Lyoko',['Des élèves d’un internat, le collège Kadic.','Ils combattent une intelligence artificielle appelée XANA.','Ils entrent dans un monde virtuel grâce à des scanners.']],
- ['Olive et Tom',['Les matchs durent plusieurs épisodes.','Le terrain semble ne jamais finir.','Olivier Atton et Thomas Price.']],
- ['Hé Arnold !',['Un garçon qui vit dans la pension de ses grands-parents.','Une fille le traite de « tête de ballon » mais en est secrètement amoureuse.','Sa tête a la forme d’un ballon de rugby.']],
- ['Doug',['Un garçon timide qui écrit tout dans son journal intime.','Son chien s’appelle Porkchop.','Il est amoureux de Patti Mayonnaise.']],
- ['Les Tortues Ninja',['Elles vivent dans les égouts de New York.','Leur maître est un rat nommé Splinter.','Elles adorent la pizza et portent des noms de peintres.']]
+/* Quiz : [question, choix, bonne réponse, note, niveau, thème] */
+const QTH={t90:'Années 90',t00:'Années 2000',ser:'Séries cultes',tv:'Émissions cultes',cine:'Cinéma',mus:'Musique',jeu:'Jeux vidéo et jouets',sport:'Sport'};
+const QUIZ_ALL=[
+ /* années 90 */
+ ['Quelle entreprise a inventé le Tamagotchi ?',['Nintendo','Sega','Bandai','Hasbro'],2,'Bandai, en 1996 au Japon.',2,'t90'],
+ ['Le Bi-Bop, c’était…',['un baladeur CD','un téléphone qui ne captait qu’à côté d’une borne','une console portable','un bonbon qui pique'],1,'Le portable de France Télécom. Il fallait rester à deux pas d’une borne pour appeler.',3,'t90'],
+ ['Diddl, la star des agendas et des blocs-notes, c’est…',['un lapin','un hamster','une souris','un écureuil'],2,'Une souris aux grands pieds.',2,'t90'],
+ ['Combien de filles composaient les Spice Girls ?',['3','4','5','6'],2,'Cinq : Baby, Ginger, Scary, Sporty et Posh.',1,'t90'],
+ ['Qui est élu président de la République en 1995 ?',['Lionel Jospin','Jacques Chirac','Édouard Balladur','François Mitterrand'],1,'Jacques Chirac, face à Lionel Jospin au second tour.',1,'t90'],
+ ['En quelle année ouvre le tunnel sous la Manche ?',['1990','1994','1998','2000'],1,'En 1994.',2,'t90'],
+ ['Comment s’appelait la brebis clonée présentée au monde en 1997 ?',['Molly','Dolly','Polly','Shaun'],1,'Dolly, née en Écosse en 1996.',2,'t90'],
+ ['Quelle peluche qui parle et « apprend » des mots fait fureur à Noël 1998 ?',['Furby','Tamagotchi','Gizmo','Teddy Ruxpin'],0,'Le Furby. Impossible à éteindre sans tournevis.',1,'t90'],
+ ['Le Walkman, c’est une marque de…',['Philips','Sony','Panasonic','Aiwa'],1,'Sony, depuis 1979.',1,'t90'],
+ ['Le nom POG vient d’un jus de fruits hawaïen. P-O-G, c’est…',['Pomme, Orange, Groseille','Passion, Orange, Goyave','Papaye, Orange, Grenade','Poire, Orange, Goyave'],1,'Passion, Orange, Goyave (guava en anglais).',3,'t90'],
+ ['Chez les Pogs, comment s’appelait le palet lourd pour frapper la pile ?',['le kini','le slammy','le boss','le caps'],0,'Le kini, en plastique ou en métal pour les plus riches.',3,'t90'],
+ ['Quelle peur informatique entoure le passage à l’an 2000 ?',['le bug de l’an 2000','le virus Millennium','la panne mondiale d’Internet','le grand reset'],0,'Le bug de l’an 2000 : les ordinateurs risquaient de revenir en 1900. Il ne s’est presque rien passé.',1,'t90'],
+ ['Jusqu’à quelle année le Minitel a-t-il fonctionné ?',['2002','2008','2012','2015'],2,'Le service a été coupé le 30 juin 2012.',3,'t90'],
+ ['Quel objet du quotidien s’appelait « Tatoo » chez France Télécom ?',['un bipeur','une carte téléphonique','un répondeur','un Minitel portable'],0,'Le Tatoo, un bipeur qui affichait un numéro à rappeler.',3,'t90'],
+ ['Les « pin’s » qu’on collectionnait, c’étaient…',['des badges à épingle','des billes en verre','des autocollants','des cartes à jouer'],0,'De petits badges à épingle, la folie du début des années 90.',1,'t90'],
+ ['Quel animal était Casimir, la star de L’Île aux enfants ?',['un ours','un dinosaure','un dragon','un chien'],1,'Un dinosaure orange.',2,'t90'],
+ /* années 2000 */
+ ['En quelle année sort le Nokia 3310 ?',['1997','2000','2003','1995'],1,'Sorti en septembre 2000. Le tien a sûrement encore de la batterie.',1,'t00'],
+ ['Sur MSN Messenger, le « Wizz »…',['envoyait un smiley animé','faisait trembler la fenêtre','bloquait un contact','changeait ton pseudo'],1,'La fenêtre tremblait, et ça énervait tout le monde.',1,'t00'],
+ ['Quelle radio a lancé les Skyblogs ?',['NRJ','Fun Radio','Skyrock','Europe 2'],2,'Skyrock, en 2002.',1,'t00'],
+ ['Quand les pièces et billets en euros arrivent-ils dans nos porte-monnaie ?',['1er janvier 1999','1er janvier 2002','1er janvier 2001','1er juillet 2002'],1,'Les pièces et billets arrivent le 1er janvier 2002. Adieu le franc.',1,'t00'],
+ ['En quelle année Apple lance-t-il le premier iPod ?',['1998','2001','2004','2006'],1,'En octobre 2001 : « 1 000 chansons dans ta poche ».',2,'t00'],
+ ['En quelle année Steve Jobs présente-t-il le premier iPhone ?',['2005','2007','2009','2010'],1,'En janvier 2007.',1,'t00'],
+ ['En quelle année naît Facebook ?',['2001','2004','2007','2009'],1,'En 2004, dans une chambre d’étudiant à Harvard.',2,'t00'],
+ ['En quelle année naît YouTube ?',['2003','2005','2007','2008'],1,'En 2005. La première vidéo se passe dans un zoo.',3,'t00'],
+ ['En quelle année Wikipédia est-elle lancée ?',['1998','2001','2004','2006'],1,'En janvier 2001, en anglais d’abord.',3,'t00'],
+ ['En 2002, qui affronte Jacques Chirac au second tour de la présidentielle ?',['Lionel Jospin','Jean-Marie Le Pen','François Bayrou','Arlette Laguiller'],1,'Jean-Marie Le Pen. Le choc du 21 avril.',1,'t00'],
+ ['La Tecktonik, c’était…',['une danse électro avec beaucoup de bras','une marque de baskets','un jeu vidéo de combat','un dessin animé'],0,'Une danse électro née dans les boîtes parisiennes, avec mèche et slim fluo.',1,'t00'],
+ ['Quel téléphone à clapet ultra-fin de Motorola fait fureur en 2004 ?',['le StarTAC','le Razr','le Zoom','le Flip'],1,'Le Razr V3.',2,'t00'],
+ ['Sur MSN, que voulait dire « Absent » à côté d’un pseudo ?',['la personne n’avait pas touché son ordi depuis un moment','elle était bloquée','elle était en appel vidéo','elle avait quitté MSN'],0,'Inactif depuis quelques minutes. Ou faisait semblant.',2,'t00'],
+ ['Qui chantait « Ça m’énerve » en 2009 ?',['Helmut Fritz','Fatal Bazooka','Michaël Youn','Didier Super'],0,'Helmut Fritz, alias Éric Greff.',3,'t00'],
+ /* séries cultes */
+ ['Combien de saisons compte Friends ?',['8','9','10','12'],2,'Dix saisons, de 1994 à 2004.',1,'ser'],
+ ['Comment s’appelle le café de Friends ?',['Central Perk','Monk’s Café','Luke’s','Le Bistrot'],0,'Le Central Perk, et son canapé orange.',1,'ser'],
+ ['Dans Friends, quel est le métier de Ross ?',['avocat','paléontologue','chef cuisinier','acteur'],1,'Paléontologue. Les dinosaures, c’est sa vie.',1,'ser'],
+ ['Quel est le nom de famille de Joey dans Friends ?',['Tribbiani','Geller','Bing','Buffay'],0,'Joey Tribbiani. « How you doin’ ? »',2,'ser'],
+ ['Le Prince de Bel-Air vient de quelle ville ?',['Chicago','New York','Philadelphie','Detroit'],2,'De l’ouest de Philadelphie, comme dit le générique.',2,'ser'],
+ ['Comment s’appelle le majordome du Prince de Bel-Air ?',['Alfred','Geoffrey','Jarvis','Hobson'],1,'Geoffrey, flegmatique et britannique.',2,'ser'],
+ ['Quel est le prénom de l’agent Mulder dans X-Files ?',['Fox','Dana','Walter','Jack'],0,'Fox Mulder. Dana, c’est Scully.',2,'ser'],
+ ['Dans quelle ville vit Buffy, la tueuse de vampires ?',['Sunnydale','Springfield','Smallville','Riverdale'],0,'Sunnydale, bâtie sur la Bouche de l’Enfer.',2,'ser'],
+ ['Qui joue Mitch Buchannon dans Alerte à Malibu ?',['Chuck Norris','David Hasselhoff','Tom Selleck','Patrick Duffy'],1,'David Hasselhoff, aussi star de K 2000.',1,'ser'],
+ ['Dans Sauvés par le gong, comment s’appelle le lycée ?',['Bayside','West Beverly','Sunnydale High','Capeside'],0,'Le lycée Bayside.',2,'ser'],
+ ['Comment s’appelle le chat qui parle dans Sabrina, l’apprentie sorcière ?',['Garfield','Salem','Azraël','Tom'],1,'Salem, un sorcier changé en chat.',1,'ser'],
+ ['Combien de sœurs Halliwell au début de Charmed ?',['2','3','4','5'],1,'Trois : Prue, Piper et Phoebe.',1,'ser'],
+ ['Dans Lost, quel est le numéro du vol Oceanic qui s’écrase ?',['316','815','108','42'],1,'Le vol Oceanic 815.',3,'ser'],
+ ['Dans Prison Break, comment s’appelle le frère de Michael Scofield ?',['Lincoln','Fernando','Theodore','Alexander'],0,'Lincoln Burrows, condamné à mort à tort.',2,'ser'],
+ ['Comment s’appelle la rue de Desperate Housewives ?',['Elm Street','Wisteria Lane','Melrose Place','Sesame Street'],1,'Wisteria Lane.',2,'ser'],
+ ['Dans How I Met Your Mother, quel est le bar de la bande ?',['MacLaren’s','Paddy’s','Moe’s','Le Central Perk'],0,'Le MacLaren’s Pub.',3,'ser'],
+ ['Quel est le prénom du Dr House ?',['Gregory','James','Robert','Eric'],0,'Gregory House.',2,'ser'],
+ ['Qui joue le roi Arthur dans Kaamelott ?',['Franck Pitiot','Alexandre Astier','Jean-Christophe Hembert','Lionnel Astier'],1,'Alexandre Astier, qui a aussi tout écrit et composé.',1,'ser'],
+ ['Dans Un gars, une fille, Loulou appelle Jean…',['Doudou','Chouchou','Loulou','Bichon'],1,'Chouchou et Loulou, joués par Jean Dujardin et Alexandra Lamy.',1,'ser'],
+ ['Qui joue Jean-Claude Convenant dans Caméra Café ?',['Yvan Le Bolloc’h','Bruno Solo','Jean Dujardin','José Garcia'],1,'Bruno Solo. Yvan Le Bolloc’h joue Hervé Dumont.',2,'ser'],
+ ['Dans quelle ville se passe Plus belle la vie ?',['Nice','Marseille','Toulouse','Montpellier'],1,'Marseille, dans le quartier du Mistral.',1,'ser'],
+ ['Quel acteur jouait le commissaire Navarro ?',['Roger Hanin','Pierre Mondy','Jean-Pierre Bacri','Michel Galabru'],0,'Roger Hanin, de 1989 à 2007.',2,'ser'],
+ ['Dans quelle ville vivent les Simpson ?',['Shelbyville','Springfield','Quahog','South Park'],1,'Springfield. Dans quel État ? Mystère.',1,'ser'],
+ ['Comment s’appelle le héros du Caméléon ?',['Jarod','Jordan','Jason','Jeremy'],0,'Jarod, en fuite après des années enfermé au Centre.',2,'ser'],
+ ['Dans quelle ville se passe Urgences ?',['New York','Seattle','Chicago','Boston'],2,'Chicago, au County General.',2,'ser'],
+ ['Quel est l’outil fétiche de MacGyver ?',['un briquet','un couteau suisse','une lampe torche','un tournevis'],1,'Son couteau suisse, et un trombone.',1,'ser'],
+ ['Qui joue Walker, Texas Ranger ?',['Chuck Norris','Steven Seagal','Jean-Claude Van Damme','Kevin Sorbo'],0,'Chuck Norris.',1,'ser'],
+ ['Dans Breaking Bad, quelle matière enseignait Walter White ?',['les maths','la physique','la chimie','la biologie'],2,'La chimie, au lycée.',1,'ser'],
+ ['Dans Grey’s Anatomy, quel est le prénom de Grey ?',['Meredith','Cristina','Izzie','Addison'],0,'Meredith Grey.',1,'ser'],
+ ['Dans Heroes, quelle phrase revient en boucle ?',['« Sauvez la pom-pom girl, sauvez le monde »','« La vérité est ailleurs »','« L’hiver vient »','« Je reviendrai »'],0,'Saison 1, Claire la pom-pom girl.',2,'ser'],
+ ['Comment s’appelle la ville des Frères Scott ?',['Tree Hill','Capeside','Stars Hollow','Mystic Falls'],0,'Tree Hill, en Caroline du Nord.',2,'ser'],
+ ['Dans Scrubs, comment s’appelle l’hôpital ?',['Sacré-Cœur','Seattle Grace','Princeton-Plainsboro','County General'],0,'L’hôpital du Sacré-Cœur (Sacred Heart).',3,'ser'],
+ ['Dans Smallville, on suit la jeunesse de…',['Batman','Superman','Spider-Man','Flash'],1,'Clark Kent, avant de devenir Superman.',1,'ser'],
+ ['Dans Dawson, comment s’appelle la petite ville ?',['Capeside','Tree Hill','Sunnydale','Hawkins'],0,'Capeside, dans le Massachusetts.',3,'ser'],
+ /* émissions cultes */
+ ['Sur quelle chaîne passait le Club Dorothée ?',['France 2','M6','TF1','La Cinq'],2,'TF1, de 1987 à 1997.',1,'tv'],
+ ['Quelle émission de 2001 enferme onze candidats dans un loft, sur M6 ?',['Star Academy','Loft Story','Nice People','Koh-Lanta'],1,'Loft Story, sur M6, au printemps 2001.',1,'tv'],
+ ['Qui gagne la première Star Academy ?',['Jenifer','Nolwenn Leroy','Olivia Ruiz','Mario'],0,'Jenifer, en janvier 2002.',1,'tv'],
+ ['Qui pose les énigmes dans Fort Boyard ?',['Passe-Partout','La Boule','Le Père Fouras','Félindra'],2,'Le Père Fouras, en haut de sa vigie.',1,'tv'],
+ ['Qui présentait Le Bigdil ?',['Arthur','Vincent Lagaf’','Jean-Pierre Foucault','Christophe Dechavanne'],1,'Vincent Lagaf’, sur TF1.',2,'tv'],
+ ['Qui présente Qui veut gagner des millions ? à partir de 2000 ?',['Jean-Pierre Foucault','Nagui','Arthur','Patrick Sabatier'],0,'Jean-Pierre Foucault.',1,'tv'],
+ ['Combien de jokers dans la première version de Qui veut gagner des millions ?',['2','3','4','5'],1,'Trois : le 50/50, l’appel à un ami et l’avis du public.',2,'tv'],
+ ['Qui présentait Questions pour un champion jusqu’en 2016 ?',['Julien Lepers','Laurent Romejko','Thierry Beccaro','Patrice Laffont'],0,'Julien Lepers, pendant 28 ans.',1,'tv'],
+ ['Qui présentait Le Juste Prix dans les années 90 ?',['Philippe Risoli','Patrick Roy','Vincent Lagaf’','Nagui'],0,'Philippe Risoli, de 1988 à 2001. Patrick Roy l’avait lancé avant lui.',2,'tv'],
+ ['Quels animaux poursuivent les candidats d’Intervilles ?',['des taureaux','des vachettes','des chèvres','des autruches'],1,'Les vachettes landaises.',1,'tv'],
+ ['Qui présentait la Star Academy ?',['Nikos Aliagas','Benjamin Castaldi','Arthur','Christophe Dechavanne'],0,'Nikos Aliagas, sur TF1.',1,'tv'],
+ ['Qui présentait Loft Story ?',['Benjamin Castaldi','Nikos Aliagas','Christophe Dechavanne','Arthur'],0,'Benjamin Castaldi, avec Alexia Laroche-Joubert aux commandes de la production.',2,'tv'],
+ ['Qui sont les deux gagnants de la première saison de Loft Story ?',['Loana et Christophe','Loana et Jean-Édouard','Kenza et Steevy','Julie et Christophe'],0,'Loana et Christophe.',2,'tv'],
+ ['Quel groupe sort de la première saison de Popstars en 2001 ?',['Les L5','Les Linkup','Les Destiny’s Child','Les 2Be3'],0,'Les L5. Les Linkup sortent de la saison suivante.',2,'tv'],
+ ['Qui gagne la première Nouvelle Star, en 2003 ?',['Jonatan Cerrada','Christophe Willem','Amel Bent','Myriam Abel'],0,'Jonatan Cerrada. Christophe Willem gagnera en 2006.',3,'tv'],
+ ['Qui présente Koh-Lanta depuis 2002 ?',['Denis Brogniart','Arthur','Nikos Aliagas','Christophe Dechavanne'],0,'Denis Brogniart. Ah !',1,'tv'],
+ ['Sur quelle chaîne passaient Les Minikeums ?',['TF1','France 3','M6','Canal+'],1,'France 3, avec des marionnettes à l’effigie de vraies stars.',2,'tv'],
+ ['Qui présentait Le Maillon faible ?',['Laurence Boccolini','Évelyne Thomas','Flavie Flament','Sophie Davant'],0,'Laurence Boccolini : « Vous êtes le maillon faible, au revoir ! »',1,'tv'],
+ ['Qui présentaient le Hit Machine sur M6 ?',['Charly et Lulu','Ariane et Jacky','Les Grosses Têtes','Shirley et Dino'],0,'Charly et Lulu.',1,'tv'],
+ ['Qui n’a jamais fait partie de la bande du Club Dorothée ?',['Jacky','Corbier','Ariane','Charly'],3,'Charly, c’était le Hit Machine sur M6.',2,'tv'],
+ ['Qui animait le Morning Live sur M6 ?',['Michaël Youn','Cauet','Arthur','Stéphane Bern'],0,'Michaël Youn, de 2000 à 2002.',2,'tv'],
+ ['Qui présentait Ça se discute ?',['Jean-Luc Delarue','Mireille Dumas','Jean-Marc Morandini','Thierry Ardisson'],0,'Jean-Luc Delarue, sur France 2.',2,'tv'],
+ ['Qui présentait Motus pendant presque 30 ans ?',['Thierry Beccaro','Julien Lepers','Bertrand Renard','Jean-Pierre Foucault'],0,'Thierry Beccaro, de 1990 à 2019.',1,'tv'],
+ ['Dans Des chiffres et des lettres, on dit : « Le compte est… »',['juste','bon','fait','validé'],1,'« Le compte est bon ! »',1,'tv'],
+ ['Qui a lancé N’oubliez pas les paroles ! en 2007 ?',['Nagui','Cyril Féraud','Jean-Luc Reichmann','Arthur'],0,'Nagui, sur France 2.',1,'tv'],
+ ['Sur quelle chaîne passaient Les Guignols de l’info ?',['TF1','Canal+','France 2','M6'],1,'Canal+, en clair à 19 h 55.',1,'tv'],
+ ['Qui présentait Les Enfants de la télé ?',['Arthur','Laurent Ruquier','Michel Drucker','Nagui'],0,'Arthur, puis Laurent Ruquier à partir de 2017.',2,'tv'],
+ ['Qui présentait Fa Si La Chanter ?',['Pascal Sanchez','Nagui','Patrick Sabatier','Lagaf’'],0,'Pascal Sanchez, sur France 3.',3,'tv'],
+ ['Comment s’appelle le nain le plus célèbre de Fort Boyard ?',['Passe-Partout','Passe-Muraille','Passe-Temps','Passe-Montagne'],0,'Passe-Partout, le gardien des clés.',1,'tv'],
+ /* cinéma */
+ ['Comment s’appelle le diamant bleu de Titanic ?',['l’Étoile du Nord','le Cœur de l’océan','le Bleu de Rose','la Larme d’Atlantique'],1,'Le Cœur de l’océan.',2,'cine'],
+ ['Comment s’appelle le père de Simba ?',['Scar','Rafiki','Mufasa','Zazu'],2,'Mufasa.',1,'cine'],
+ ['Dans Matrix, quelle pilule Neo choisit-il ?',['la bleue','la rouge','la verte','aucune'],1,'La rouge, pour voir jusqu’où va le terrier du lapin.',1,'cine'],
+ ['Sur quelle île se trouve Jurassic Park ?',['Isla Nublar','Isla Sorna','Isla Bonita','Skull Island'],0,'Isla Nublar, au large du Costa Rica.',3,'cine'],
+ ['Qui joue Léon dans le film de Luc Besson ?',['Jean Reno','Gérard Depardieu','Christian Clavier','Vincent Cassel'],0,'Jean Reno, en 1994.',1,'cine'],
+ ['Qui a réalisé Le Fabuleux Destin d’Amélie Poulain ?',['Luc Besson','Jean-Pierre Jeunet','Mathieu Kassovitz','François Ozon'],1,'Jean-Pierre Jeunet, en 2001.',2,'cine'],
+ ['Qui joue Jacquouille dans Les Visiteurs ?',['Jean Reno','Christian Clavier','Gérard Jugnot','Thierry Lhermitte'],1,'Christian Clavier. Jean Reno joue Godefroy de Montmirail.',1,'cine'],
+ ['Qui a fait La Cité de la peur ?',['Les Inconnus','Les Nuls','Les Robins des Bois','Kad et Olivier'],1,'Les Nuls : Alain Chabat, Dominique Farrugia et Chantal Lauby.',2,'cine'],
+ ['Dans quelle ville se passe Taxi ?',['Nice','Paris','Marseille','Lyon'],2,'Marseille, et sa Peugeot 406 blanche.',1,'cine'],
+ ['Qui a réalisé Astérix et Obélix : Mission Cléopâtre ?',['Claude Zidi','Alain Chabat','Thomas Langmann','Laurent Tirard'],1,'Alain Chabat, en 2002. Il y joue aussi César.',2,'cine'],
+ ['Qui est le fidèle compagnon de Shrek ?',['le Chat Potté','l’Âne','Ti-Biscuit','le Dragon'],1,'L’Âne, qui ne se tait jamais.',1,'cine'],
+ ['Quel est le premier long métrage entièrement en images de synthèse ?',['Fourmiz','Toy Story','Shrek','1001 Pattes'],1,'Toy Story, en 1995.',2,'cine'],
+ ['Comment s’appelle l’école de sorcellerie de Harry Potter ?',['Beauxbâtons','Durmstrang','Poudlard','Ilvermorny'],2,'Poudlard.',1,'cine'],
+ ['Qui a réalisé la trilogie Le Seigneur des anneaux ?',['Peter Jackson','James Cameron','Ridley Scott','Guillermo del Toro'],0,'Peter Jackson, tournée en Nouvelle-Zélande.',2,'cine'],
+ ['Qui a réalisé Pulp Fiction ?',['Martin Scorsese','Quentin Tarantino','David Fincher','Guy Ritchie'],1,'Quentin Tarantino, Palme d’or 1994.',2,'cine'],
+ ['Qui joue l’agent J dans Men in Black ?',['Will Smith','Eddie Murphy','Martin Lawrence','Chris Tucker'],0,'Will Smith, avec Tommy Lee Jones en agent K.',1,'cine'],
+ ['Qui joue Forrest Gump ?',['Tom Cruise','Tom Hanks','Kevin Costner','Robin Williams'],1,'Tom Hanks, oscarisé pour le rôle.',1,'cine'],
+ ['Dans Bienvenue chez les Ch’tis, dans quelle ville Philippe est-il muté ?',['Lille','Bergues','Dunkerque','Calais'],1,'Bergues, dans le Nord.',2,'cine'],
+ ['Qui joue Brice de Nice ?',['Jean Dujardin','José Garcia','Kad Merad','Gilles Lellouche'],0,'Jean Dujardin, en 2005. « Cassé ! »',1,'cine'],
+ ['Comment s’appelle le héros de Gladiator ?',['Maximus','Commode','Spartacus','Marcus'],0,'Maximus Decimus Meridius.',2,'cine'],
+ ['Qui a réalisé Le Cinquième Élément ?',['Luc Besson','Jean-Pierre Jeunet','Jan Kounen','Roland Emmerich'],0,'Luc Besson, en 1997. « Multipass ! »',1,'cine'],
+ ['Qui joue Vinz dans La Haine ?',['Vincent Cassel','Saïd Taghmaoui','Hubert Koundé','Jamel Debbouze'],0,'Vincent Cassel, en 1995.',2,'cine'],
+ ['Quel poisson est Nemo ?',['un poisson-clown','un poisson-chirurgien','un mérou','un poisson-lune'],0,'Un poisson-clown. Dory, elle, est un poisson-chirurgien.',1,'cine'],
+ ['Qui a réalisé Titanic ?',['Steven Spielberg','James Cameron','Ridley Scott','Michael Bay'],1,'James Cameron, en 1997.',1,'cine'],
+ ['Dans Les Choristes, comment s’appelle le pensionnat ?',['Fond de l’Étang','Les Tilleuls','Saint-Joseph','La Roseraie'],0,'Le Fond de l’Étang.',3,'cine'],
+ ['Comment s’appelle le tueur au masque de Scream ?',['Ghostface','Jason','Michael Myers','Chucky'],0,'Ghostface.',3,'cine'],
+ ['Dans Le Dîner de cons, quel est le loisir de François Pignon ?',['les maquettes en allumettes','les timbres','les papillons','les trains électriques'],0,'Les maquettes en allumettes, comme la tour Eiffel.',2,'cine'],
+ /* musique */
+ ['Qui chante « Moi… Lolita » ?',['Lorie','Alizée','Jenifer','Priscilla'],1,'Alizée, en 2000.',1,'mus'],
+ ['Qui a écrit les paroles des premières chansons d’Alizée ?',['Mylène Farmer','Patricia Kaas','Lorie','Zazie'],0,'Mylène Farmer, avec Laurent Boutonnat à la musique.',3,'mus'],
+ ['De quel pays vient le groupe Eiffel 65 ?',['France','Italie','Belgique','Pays-Bas'],1,'D’Italie, de Turin.',2,'mus'],
+ ['Le groupe Aqua (Barbie Girl) vient…',['de Suède','du Danemark','de Norvège','d’Allemagne'],1,'Du Danemark.',3,'mus'],
+ ['Las Ketchup sont…',['des sœurs','des cousines','des amies d’école','une mère et ses filles'],0,'Des sœurs, filles du guitariste El Tomate.',2,'mus'],
+ ['D’où vient le groupe O-Zone (Dragostea din tei) ?',['Roumanie','Moldavie','Bulgarie','Hongrie'],1,'De Moldavie.',3,'mus'],
+ ['Quel numéro de mambo chante Lou Bega ?',['2','5','7','10'],1,'Mambo No. 5.',1,'mus'],
+ ['Lequel n’est PAS un surnom des Spice Girls ?',['Sporty','Posh','Funky','Scary'],2,'Il n’y a pas de Funky Spice.',2,'mus'],
+ ['Qui était le chanteur de Nirvana ?',['Eddie Vedder','Kurt Cobain','Chris Cornell','Dave Grohl'],1,'Kurt Cobain. Dave Grohl était le batteur.',1,'mus'],
+ ['Comment s’appellent les deux frères d’Oasis ?',['Gallagher','Jackson','Hanson','Kelly'],0,'Liam et Noel Gallagher.',2,'mus'],
+ ['Quel est le premier tube de Britney Spears ?',['Oops!… I Did It Again','…Baby One More Time','Toxic','Lucky'],1,'…Baby One More Time, en 1998.',1,'mus'],
+ ['De quelle ville vient IAM ?',['Paris','Marseille','Lyon','Toulouse'],1,'Marseille.',1,'mus'],
+ ['Qui formaient Suprême NTM ?',['JoeyStarr et Kool Shen','Akhenaton et Shurik’n','Oxmo et Doc Gynéco','Booba et Ali'],0,'JoeyStarr et Kool Shen, de Saint-Denis.',2,'mus'],
+ ['Quel est le vrai prénom de Diam’s ?',['Mélanie','Diane','Amandine','Myriam'],0,'Mélanie Georgiades.',3,'mus'],
+ ['Daft Punk, c’est un groupe…',['anglais','français','belge','allemand'],1,'Français : Thomas Bangalter et Guy-Manuel de Homem-Christo.',1,'mus'],
+ ['Sur quel album de Daft Punk se trouve « One More Time » ?',['Homework','Discovery','Human After All','Random Access Memories'],1,'Discovery, en 2001.',3,'mus'],
+ ['Combien de membres dans 2Be3 ?',['2','3','4','5'],1,'Trois : Filip, Frank et Adel.',1,'mus'],
+ ['De quel pays vient Shakira ?',['Mexique','Espagne','Colombie','Argentine'],2,'De Colombie.',1,'mus'],
+ ['D’où vient Ricky Martin ?',['Cuba','Porto Rico','Mexique','Espagne'],1,'De Porto Rico.',2,'mus'],
+ ['Quel est le vrai nom d’Eminem ?',['Marshall Mathers','Calvin Broadus','Shawn Carter','Curtis Jackson'],0,'Marshall Mathers. Les autres : Snoop Dogg, Jay-Z et 50 Cent.',3,'mus'],
+ ['Quel est le premier tube de Lady Gaga ?',['Poker Face','Just Dance','Bad Romance','Paparazzi'],1,'Just Dance, en 2008.',2,'mus'],
+ ['Quelle chanson est devenue l’hymne des Bleus en 1998 ?',['We Are the Champions','I Will Survive','Allez les Bleus','La Copa de la vida'],1,'I Will Survive, chantée dans les vestiaires.',1,'mus'],
+ ['Qui chante « Femme Like U » ?',['K-Maro','Corneille','Kenza Farah','Matt Pokora'],0,'K-Maro, en 2004.',2,'mus'],
+ /* jeux vidéo et jouets */
+ ['Quel est le tout premier Pokémon du Pokédex ?',['Pikachu','Salamèche','Mew','Bulbizarre'],3,'Bulbizarre, numéro 001.',1,'jeu'],
+ ['Combien de Pokémon dans la toute première génération ?',['100','151','200','251'],1,'151, avec Mew.',1,'jeu'],
+ ['De quel type est Pikachu ?',['Feu','Électrik','Normal','Fée'],1,'Électrik.',1,'jeu'],
+ ['Comment s’appelle le meilleur ami de Sonic, le renard à deux queues ?',['Knuckles','Tails','Shadow','Amy'],1,'Tails.',2,'jeu'],
+ ['Quel est le métier de Mario ?',['menuisier','plombier','électricien','pizzaiolo'],1,'Plombier, comme son frère Luigi.',1,'jeu'],
+ ['Comment s’appelle le héros de The Legend of Zelda ?',['Zelda','Link','Ganon','Epona'],1,'Link. Zelda, c’est la princesse.',1,'jeu'],
+ ['De quel pays vient Tetris ?',['Japon','URSS','États-Unis','Hongrie'],1,'D’URSS, inventé par Alexeï Pajitnov en 1984.',2,'jeu'],
+ ['Quelle aventurière débarque sur PlayStation en 1996 ?',['Lara Croft','Samus Aran','Jill Valentine','Chun-Li'],0,'Lara Croft, dans Tomb Raider.',1,'jeu'],
+ ['Comment s’appelle le héros de Final Fantasy VII ?',['Squall','Cloud','Tidus','Sephiroth'],1,'Cloud Strife.',2,'jeu'],
+ ['Qui fabriquait la Dreamcast ?',['Sony','Nintendo','Sega','Microsoft'],2,'Sega, sa dernière console.',2,'jeu'],
+ ['Quel animal est Crash Bandicoot ?',['un renard','un bandicoot','un raton laveur','un wombat'],1,'Un bandicoot, petit marsupial australien.',2,'jeu'],
+ ['Quel animal est Spyro ?',['un dragon','un lézard','un dinosaure','un caméléon'],0,'Un petit dragon violet.',1,'jeu'],
+ ['En quelle année sortent Les Sims ?',['1998','2000','2003','2005'],1,'En 2000.',2,'jeu'],
+ ['En quelle année sort la Wii en Europe ?',['2004','2006','2008','2010'],1,'En décembre 2006.',2,'jeu'],
+ ['Quel MMORPG sort en 2004 et rassemble des millions de joueurs ?',['World of Warcraft','EverQuest','Dofus','Guild Wars'],0,'World of Warcraft.',2,'jeu'],
+ ['En quelle année sort la Game Boy Advance ?',['1998','2001','2003','2005'],1,'En 2001.',3,'jeu'],
+ ['La Nintendo DS a deux écrans. Elle sort en…',['2002','2004','2006','2008'],1,'En 2004.',2,'jeu'],
+ ['Quel jeu de 1997 sur Nintendo 64 se jouait à 4 en écran partagé avec des espions ?',['GoldenEye 007','Perfect Dark','Mario Kart 64','Turok'],0,'GoldenEye 007. Et on interdisait Oddjob.',3,'jeu'],
+ ['Que fallait-il souffler pour faire marcher une cartouche ?',['la console','la cartouche','la manette','la télé'],1,'La cartouche. Ça ne servait à rien, mais tout le monde le faisait.',1,'jeu'],
+ ['Les Polly Pocket tenaient dans…',['une boîte à chaussures','un boîtier en forme de coquillage','une valise','une trousse'],1,'Un petit boîtier qui s’ouvre comme un coquillage.',2,'jeu'],
+ ['Quelle marque fabriquait les Power Rangers en jouets ?',['Bandai','Mattel','Hasbro','Lego'],0,'Bandai.',3,'jeu'],
+ /* sport */
+ ['Le 12 juillet 1998, la France bat le Brésil en finale. Score ?',['2-0','1-0','3-0','3-1'],2,'3-0 : Zidane deux fois, Petit à la fin.',1,'sport'],
+ ['Qui marque les deux premiers buts de la finale 1998 ?',['Zidane','Petit','Djorkaeff','Thuram'],0,'Zinédine Zidane, deux fois de la tête.',1,'sport'],
+ ['Contre qui Lilian Thuram marque-t-il ses deux seuls buts en Bleu ?',['le Brésil','la Croatie','l’Italie','le Paraguay'],1,'La Croatie, en demi-finale 1998.',2,'sport'],
+ ['Qui était le sélectionneur des Bleus en 1998 ?',['Roger Lemerre','Aimé Jacquet','Raymond Domenech','Michel Hidalgo'],1,'Aimé Jacquet.',2,'sport'],
+ ['Footix, la mascotte de la Coupe du monde 1998, c’est…',['un coq','un lion','un ballon','un poussin'],0,'Un coq.',1,'sport'],
+ ['Contre qui l’OM gagne-t-il la Ligue des champions en 1993 ?',['le Bayern Munich','l’AC Milan','la Juventus','le FC Barcelone'],1,'L’AC Milan, 1-0.',2,'sport'],
+ ['Qui marque le but de la victoire de l’OM en 1993 ?',['Basile Boli','Jean-Pierre Papin','Rudi Völler','Alen Bokšić'],0,'Basile Boli, de la tête.',3,'sport'],
+ ['Qui marque le but en or de la finale de l’Euro 2000 ?',['Sylvain Wiltord','David Trezeguet','Thierry Henry','Robert Pires'],1,'David Trezeguet. Wiltord avait égalisé à la dernière minute.',2,'sport'],
+ ['Contre qui la France perd-elle la finale de la Coupe du monde 2006 ?',['le Portugal','l’Italie','l’Allemagne','le Brésil'],1,'L’Italie, aux tirs au but. Le coup de tête de Zidane…',1,'sport'],
+ ['En quelle année Zidane reçoit-il le Ballon d’or ?',['1996','1998','2000','2006'],1,'En 1998.',2,'sport'],
+ ['Quel numéro portait Zidane en équipe de France ?',['7','9','10','5'],2,'Le 10.',1,'sport'],
+ ['Laure Manaudou devient championne olympique à Athènes en 2004 sur…',['50 m nage libre','400 m nage libre','100 m papillon','200 m dos'],1,'Le 400 m nage libre.',3,'sport'],
+ ['Quel joueur français gagne Roland-Garros en 1983, le dernier à ce jour ?',['Henri Leconte','Yannick Noah','Guy Forget','Cédric Pioline'],1,'Yannick Noah. Toujours le dernier Français vainqueur.',2,'sport'],
+ ['Quelle équipe gagne la Coupe du monde 2002 ?',['l’Allemagne','le Brésil','la France','la Corée du Sud'],1,'Le Brésil de Ronaldo. La France sort au premier tour sans marquer.',2,'sport']
+];
+/* Qui a dit ça ? [réplique, choix, bonne réponse, note, niveau] */
+const REP_ALL=[
+ ['« Okaaayyy ! »',['Les Visiteurs','La Cité de la peur','Astérix et Obélix','Le Dîner de cons'],0,'Jacquouille la Fripouille, Les Visiteurs (1993).',1],
+ ['« Il s’appelle Juste Leblanc. »',['Les Bronzés','Le Dîner de cons','Le Père Noël est une ordure','Taxi'],1,'François Pignon, Le Dîner de cons (1998).',1],
+ ['« Hasta la vista, baby. »',['RoboCop','Matrix','Terminator 2','Men in Black'],2,'Le T-800, Terminator 2 (1991).',1],
+ ['« Je suis le roi du monde ! »',['Le Roi Lion','Titanic','Gladiator','Braveheart'],1,'Jack, à la proue du Titanic (1997).',1],
+ ['« La vie, c’est comme une boîte de chocolats… »',['Forrest Gump','Big Fish','Rain Man','Le Fabuleux Destin d’Amélie Poulain'],0,'Forrest Gump (1994).',1],
+ ['« Vers l’infini et au-delà ! »',['Toy Story','Le Monde de Nemo','Les Indestructibles','Monstres et Cie'],0,'Buzz l’Éclair, Toy Story (1995).',1],
+ ['« Hakuna Matata »',['Aladdin','Tarzan','Le Roi Lion','Mulan'],2,'Timon et Pumbaa, Le Roi Lion (1994).',1],
+ ['« Je vois des gens qui sont morts. »',['Scream','Sixième Sens','Les Autres','Le Projet Blair Witch'],1,'Cole, Sixième Sens (1999).',2],
+ ['« Houston, nous avons un problème. »',['Armageddon','Apollo 13','Independence Day','Gravity'],1,'Apollo 13 (1995).',2],
+ ['« Mon précieux… »',['Harry Potter','Le Seigneur des anneaux','Eragon','Willow'],1,'Gollum, Le Seigneur des anneaux.',1],
+ ['« C’est pas faux ! »',['Caméra Café','Kaamelott','H','Un gars, une fille'],1,'Perceval, Kaamelott.',1],
+ ['« Mangez des pommes ! »',['Les Guignols de l’info','Les Inconnus','Les Nuls','Le Bigdil'],0,'La marionnette de Jacques Chirac, Les Guignols de l’info (1995).',2],
+ ['« D’oh ! »',['Les Simpson','Futurama','South Park','Family Guy'],0,'Homer Simpson.',1],
+ ['« Vous ne passerez pas ! »',['Harry Potter','Le Seigneur des anneaux','Le Hobbit','Narnia'],1,'Gandalf face au Balrog, La Communauté de l’anneau (2001).',1],
+ ['« Wilsoooon ! »',['Seul au monde','Lost','Le Terminal','Le Pianiste'],0,'Tom Hanks et son ballon, Seul au monde (2000).',2],
+ ['« Cowabunga ! »',['Les Tortues Ninja','Les Razmoket','Bob l’éponge','Les Power Rangers'],0,'Les Tortues Ninja, surtout Michelangelo.',2],
+ ['« Un grand pouvoir implique de grandes responsabilités. »',['Batman Begins','Spider-Man','X-Men','Superman Returns'],1,'Oncle Ben, Spider-Man (2002).',1],
+ ['« La première règle du Fight Club est : il est interdit de parler du Fight Club. »',['Seven','Fight Club','American Psycho','Snatch'],1,'Tyler Durden, Fight Club (1999).',1],
+ ['« Il n’y a pas de cuillère. »',['Matrix','Inception','Le Cinquième Élément','Minority Report'],0,'Un enfant à Neo, Matrix (1999).',2],
+ ['« Le gras, c’est la vie ! »',['Kaamelott','Les Bronzés','Brice de Nice','La Cité de la peur'],0,'Karadoc, Kaamelott.',2],
+ ['« Joey ne partage pas la nourriture ! »',['Friends','How I Met Your Mother','Seinfeld','Scrubs'],0,'Joey, Friends.',1],
+ ['« How you doin’ ? »',['Friends','Le Prince de Bel-Air','Sex and the City','Joey'],0,'Joey Tribbiani, Friends. (Et oui, la série Joey le reprend aussi.)',2],
+ ['« Pivot ! Pivot ! Pivoooot ! »',['Friends','Seinfeld','Une nounou d’enfer','Scrubs'],0,'Ross qui monte un canapé, Friends.',2],
+ ['« Oh mon Dieu, ils ont tué Kenny ! »',['Les Simpson','South Park','Futurama','Les Griffin'],1,'Stan et Kyle, South Park.',1],
+ ['« Gee, Brain, qu’est-ce qu’on va faire cette nuit ? » « La même chose que chaque nuit, Minus : tenter de conquérir le monde ! »',['Minus et Cortex','Ren et Stimpy','Les Tiny Toons','Tom et Jerry'],0,'Minus et Cortex.',2],
+ ['« Biloute ! »',['Bienvenue chez les Ch’tis','Rien à déclarer','Les Tuche','Camping'],0,'Antoine Bailleul (Dany Boon), Bienvenue chez les Ch’tis (2008).',1],
+ ['« Cassé ! »',['Brice de Nice','OSS 117','99 francs','Le Boulet'],0,'Brice de Nice (2005).',1],
+ ['« Comment est votre blanquette ? »',['OSS 117 : Le Caire, nid d’espions','Les Visiteurs','Le Dîner de cons','La Grande Vadrouille'],0,'Hubert Bonisseur de La Bath, OSS 117 (2006).',1],
+ ['« Un whisky ? — Juste un doigt. — Vous ne voulez pas un whisky d’abord ? »',['La Cité de la peur','Les Visiteurs','Le Père Noël est une ordure','Les Bronzés'],0,'La Cité de la peur (1994).',2],
+ ['« Dobby est un elfe libre ! »',['Harry Potter et la Chambre des secrets','Le Seigneur des anneaux','Le Monde de Narnia','Eragon'],0,'Dobby, Harry Potter et la Chambre des secrets (2002).',1],
+ ['« Bazinga ! »',['The Big Bang Theory','How I Met Your Mother','Scrubs','The Office'],0,'Sheldon Cooper, The Big Bang Theory.',1],
+ ['« Ça va être légen… attends, attends… daire ! »',['How I Met Your Mother','Friends','Scrubs','The Big Bang Theory'],0,'Barney Stinson, How I Met Your Mother.',1],
+ ['« La vérité est ailleurs. »',['X-Files','Le Caméléon','Millennium','Lost'],0,'Le slogan de X-Files.',1],
+ ['« Il ne peut en rester qu’un ! »',['Highlander','Gladiator','Braveheart','Le Seigneur des anneaux'],0,'Highlander.',1],
+];
+/* Devine le dessin animé : [réponse, 3 indices, niveau] */
+const DA_ALL=[
+ ['Les Razmoket',['Une bande de bébés qui vivent de grandes aventures dans le jardin.','Leur pire ennemie est une cousine de trois ans, Angelica.','Le chef de la bande s’appelle Tommy Cornichon.'],2],
+ ['Dragon Ball',['Un garçon avec une queue de singe et un bâton qui s’allonge.','Il voyage sur un nuage magique.','Il faut réunir sept boules de cristal.'],1],
+ ['Pokémon',['Tout commence au Bourg Palette.','Un trio de méchants en uniforme qui « s’envole vers d’autres cieux ».','Sacha et son Pikachu.'],1],
+ ['Les Chevaliers du Zodiaque',['Des orphelins entraînés pour protéger une déesse.','Ils portent des armures en bronze, en argent ou en or.','Seiya de Pégase.'],2],
+ ['Sailor Moon',['Un chat noir avec un croissant de lune sur le front.','Une collégienne gaffeuse qui se transforme en guerrière.','« Au nom de la Lune, je vais te punir ! »'],1],
+ ['Inspecteur Gadget',['Sa nièce et son chien font tout le travail à sa place.','Le méchant, on ne voit que sa main et son chat.','« Go-go-gadgeto ! »'],1],
+ ['Totally Spies',['Trois lycéennes de Beverly Hills.','Leur patron s’appelle Jerry et dirige le WOOHP.','Sam, Clover et Alex.'],2],
+ ['Code Lyoko',['Des élèves d’un internat, le collège Kadic.','Ils combattent une intelligence artificielle appelée XANA.','Ils entrent dans un monde virtuel grâce à des scanners.'],2],
+ ['Olive et Tom',['Les matchs durent plusieurs épisodes.','Le terrain semble ne jamais finir.','Olivier Atton et Thomas Price.'],1],
+ ['Hé Arnold !',['Un garçon qui vit dans la pension de ses grands-parents.','Une fille le traite de « tête de ballon » mais en est secrètement amoureuse.','Sa tête a la forme d’un ballon de rugby.'],3],
+ ['Doug',['Un garçon timide qui écrit tout dans son journal intime.','Son chien s’appelle Porkchop.','Il est amoureux de Patti Mayonnaise.'],3],
+ ['Les Tortues Ninja',['Elles vivent dans les égouts de New York.','Leur maître est un rat nommé Splinter.','Elles adorent la pizza et portent des noms de peintres.'],1],
+ ['Les Simpson',['Le père travaille dans une centrale nucléaire.','Le fils fait du skate et écrit des bêtises au tableau.','Une famille jaune de Springfield.'],1],
+ ['Bob l’éponge',['Il travaille comme cuisinier dans un fast-food.','Son meilleur ami est une étoile de mer un peu bête.','Il vit dans un ananas sous la mer.'],1],
+ ['Oggy et les Cafards',['Un gros chat bleu qui adore la télé.','Trois petites bêtes lui pourrissent la vie.','Joey, Dee Dee et Marky.'],1],
+ ['Titeuf',['Un écolier suisse qui ne comprend rien aux filles.','Son grand amour s’appelle Nadia.','Une mèche blonde sur la tête et « Tcho ! » à la bouche.'],1],
+ ['Minus et Cortex',['Deux souris de laboratoire.','Une petite et intelligente, une grande et bête.','Chaque nuit, ils tentent de conquérir le monde.'],2],
+ ['Le Laboratoire de Dexter',['Un petit génie a un laboratoire secret derrière sa bibliothèque.','Sa grande sœur danseuse casse tout.','« Dee Dee ! Sors de mon labo ! »'],2],
+ ['Les Supers Nanas',['Trois petites filles créées avec du sucre, des épices et plein de bonnes choses.','Par accident, l’ingrédient X a été ajouté.','Belle, Bulle et Rebelle.'],2],
+ ['Il était une fois… la Vie',['Un dessin animé éducatif français.','Les globules rouges transportent l’oxygène.','On voyage dans le corps humain avec Maestro.'],2],
+ ['Les Zinzins de l’espace',['Des extraterrestres coincés dans un grenier.','Ils veulent rentrer chez eux mais rien ne marche.','Candy, Gorgious, Bud, Étno et Stéréo.'],3],
+ ['Digimon',['Des enfants partis en colonie de vacances sont aspirés dans un autre monde.','Leurs compagnons numériques évoluent pour se battre.','Agumon et Tai.'],2],
+ ['Yu-Gi-Oh!',['Un jeune garçon reçoit un puzzle égyptien millénaire.','Il est possédé par l’esprit d’un pharaon.','Les duels de cartes avec le Magicien des ténèbres.'],2],
+ ['Courage, le chien froussard',['Un chien rose qui vit au milieu de nulle part.','Ses maîtres sont un vieux couple : Muriel et Eustache.','Il a peur de tout mais sauve toujours tout le monde.'],3],
+ ['Johnny Bravo',['Un grand blond très musclé.','Il drague toutes les filles et se prend toujours un râteau.','Lunettes noires et banane gominée.'],2],
+ ['Le Bus magique',['Une maîtresse excentrique aux tenues bizarres.','Son lézard s’appelle Liz.','Une classe voyage dans un bus qui rétrécit et vole.'],3],
+ ['Kim Possible',['Une lycéenne qui sauve le monde entre deux cours.','Son meilleur ami Ron a un rat-taupe nu dans la poche.','« Quoi de neuf, Wade ? »'],2],
+ ['Les Mystérieuses Cités d’or',['Un jeune orphelin espagnol au XVIᵉ siècle.','Il porte un médaillon en forme de soleil.','Esteban, Zia et Tao cherchent des cités d’or.'],2],
+ ['Les Schtroumpfs',['Un petit village caché dans la forêt.','Leur ennemi a un chat qui s’appelle Azraël.','Ils sont bleus et portent un bonnet blanc.'],1],
+ ['Ulysse 31',['Un héros grec envoyé dans l’espace.','Il a offensé les dieux de l’Olympe.','Son petit robot s’appelle Nono.'],3],
+ ['Les Animaniacs',['Ils sont enfermés dans le château d’eau d’un studio de cinéma.','Yakko, Wakko et Dot.','Les frères Warner (et leur sœur).'],3],
+ ['Lucky Luke',['Un cowboy plus rapide que son ombre.','Son cheval s’appelle Jolly Jumper.','Il affronte les Dalton.'],1],
+ ['Gargoyles',['Des statues qui prennent vie la nuit.','Elles ont dormi mille ans dans un château écossais.','Elles protègent New York, perchées sur un gratte-ciel.'],3],
+ ['Batman, la série animée',['Un milliardaire orphelin.','Gotham City.','Son majordome s’appelle Alfred.'],1],
 ];
 const PRIX=[
  ['Une Game Boy à sa sortie en France','1990','590 F','environ 90 €','presse-citron.net'],
- ['Une PlayStation à sa sortie','1995','2 099 F','environ 320 €','moneyvox.fr'],
- ['Une PlayStation 2 à sa sortie','novembre 2000','2 990 F','environ 456 €','moneyvox.fr'],
+ ['Une PlayStation à sa sortie','1995','2 099 F','environ 320 €','moneyvox.fr'],
+ ['Une PlayStation 2 à sa sortie','novembre 2000','2 990 F','environ 456 €','moneyvox.fr'],
  ['Un timbre pour une lettre de 20 g','1996','3,00 F','0,46 €','La Poste, via Wikipédia'],
- ['Le SMIC mensuel brut','2001','7 388 F','environ 1 126 €','moneyvox.fr'],
+ ['Le SMIC mensuel brut','2001','7 388 F','environ 1 126 €','moneyvox.fr'],
  ['Une baguette de pain','2002','0,68 €','environ 4,46 F','10h26.com'],
  ['Un demi au café','2002','2,15 €','environ 14,10 F','10h26.com'],
  ['Un paquet de cigarettes','2002','3,60 €','environ 23,60 F','10h26.com'],
  ['Un carnet de 10 tickets de métro à Paris','juillet 2002','9,60 €','environ 63 F','10h26.com'],
  ['Une coupe homme chez le coiffeur','2002','16 €','environ 105 F','10h26.com']
 ];
-const REP=[
- ['« Okaaayyy ! »',['Les Visiteurs','La Cité de la peur','Astérix et Obélix','Le Dîner de cons'],0,'Jacquouille la Fripouille, Les Visiteurs (1993).'],
- ['« Il s’appelle Juste Leblanc. »',['Les Bronzés','Le Dîner de cons','Le Père Noël est une ordure','Taxi'],1,'François Pignon, Le Dîner de cons (1998).'],
- ['« Hasta la vista, baby. »',['RoboCop','Matrix','Terminator 2','Men in Black'],2,'Le T-800, Terminator 2 (1991).'],
- ['« Je suis le roi du monde ! »',['Le Roi Lion','Titanic','Gladiator','Braveheart'],1,'Jack, à la proue du Titanic (1997).'],
- ['« La vie, c’est comme une boîte de chocolats… »',['Forrest Gump','Big Fish','Rain Man','Le Fabuleux Destin d’Amélie Poulain'],0,'Forrest Gump (1994).'],
- ['« Vers l’infini et au-delà ! »',['Toy Story','Le Monde de Nemo','Les Indestructibles','Monstres et Cie'],0,'Buzz l’Éclair, Toy Story (1995).'],
- ['« Hakuna Matata »',['Aladdin','Tarzan','Le Roi Lion','Mulan'],2,'Timon et Pumbaa, Le Roi Lion (1994).'],
- ['« Je vois des gens qui sont morts. »',['Scream','Sixième Sens','Les Autres','Le Projet Blair Witch'],1,'Cole, Sixième Sens (1999).'],
- ['« Houston, nous avons un problème. »',['Armageddon','Apollo 13','Independence Day','Gravity'],1,'Apollo 13 (1995).'],
- ['« Mon précieux… »',['Harry Potter','Le Seigneur des anneaux','Eragon','Willow'],1,'Gollum, Le Seigneur des anneaux.'],
- ['« C’est pas faux ! »',['Caméra Café','Kaamelott','H','Un gars, une fille'],1,'Perceval, Kaamelott.'],
- ['« Mangez des pommes ! »',['Les Guignols de l’info','Les Inconnus','Les Nuls','Le Bigdil'],0,'La marionnette de Jacques Chirac, Les Guignols de l’info (1995).'],
- ['« D’oh ! »',['Les Simpson','Futurama','South Park','Family Guy'],0,'Homer Simpson.']
-];
-const MOTS=['Tamagotchi','Pogs','Game Boy','Walkman','Nokia 3310','Minitel','MSN Messenger','Skyblog','Bi-Bop','Pikachu','Club Dorothée','Dragon Ball','Sailor Moon','Spice Girls','Backstreet Boys','Lorie','Star Academy','Loft Story','Fort Boyard','Le Père Fouras','Le Bigdil','Hélène et les Garçons','Titanic','Les Visiteurs','Jacquouille','Le Roi Lion','Buzz l’Éclair','Matrix','Harry Potter','Zinédine Zidane','La Coupe du monde 98','La Macarena','Le Ketchup Song','Furby','Diddl','Polly Pocket','Kinder Surprise','Les rollers','La Tecktonik','Super Mario 64','Tetris','Les Razmoket','Totally Spies','Inspecteur Gadget','Friends','Le Prince de Bel-Air','Buffy','X-Files','Alerte à Malibu','Les Guignols','Shrek','Lara Croft','Sonic','La disquette','La cassette VHS','Le baladeur CD','Le passage à l’an 2000','Les Tortues Ninja','Le Rubik’s Cube','La Nintendo 64','Bob l’éponge','Le pin’s','Les Minikeums','Pokémon Rouge','Céline Dion','Les Bronzés','Le Minitel rose','Le modem 56k'];
+/* Mime : mots par niveau */
+const MOTS_ALL={
+ 1:['Tamagotchi','Game Boy','Walkman','Nokia 3310','Pikachu','Dragon Ball','Spice Girls','Titanic','Le Roi Lion','Harry Potter','Zinédine Zidane','La Macarena','Barbie Girl','Les rollers','Tetris','Super Mario','Friends','Les Simpson','Bob l’éponge','Shrek','Sonic','La cassette VHS','Le baladeur CD','Les Tortues Ninja','Le Rubik’s Cube','Céline Dion','Fort Boyard','Koh-Lanta','Qui veut gagner des millions','Le Juste Prix','La Star Academy','Alerte à Malibu','Spider-Man','Matrix','Le Seigneur des anneaux','Buzz l’Éclair','La Wii','La PlayStation','Le karaoké','Les Schtroumpfs','Astérix et Obélix','Lucky Luke','Batman','La Coupe du monde 98','Le Père Noël','Le minitel','MacGyver','Pac-Man','Le Monde de Nemo','Les Bronzés','Mission impossible','Jurassic Park','Le Titanic qui coule','Le passage à l’an 2000'],
+ 2:['Pogs','Minitel','MSN Messenger','Skyblog','Club Dorothée','Sailor Moon','Backstreet Boys','Lorie','Loft Story','Le Père Fouras','Hélène et les Garçons','Les Visiteurs','Jacquouille','Furby','Diddl','Polly Pocket','Kinder Surprise','La Tecktonik','Super Mario 64','Les Razmoket','Totally Spies','Inspecteur Gadget','Le Prince de Bel-Air','Buffy','X-Files','Les Guignols','Lara Croft','La disquette','La Nintendo 64','Pokémon Rouge','Le modem 56k','Le Maillon faible','Intervilles','Le Bigdil','Kaamelott','Un gars, une fille','Caméra Café','Plus belle la vie','Desperate Housewives','Prison Break','Lost','Dr House','Charmed','Sabrina','Le Caméléon','Les Minikeums','Code Lyoko','Oggy et les Cafards','Titeuf','Brice de Nice','OSS 117','Bienvenue chez les Ch’tis','Taxi','Le Cinquième Élément','La Cité de la peur','Amélie Poulain','Les Choristes','Nouvelle Star','Popstars','Motus','Questions pour un champion','N’oubliez pas les paroles','L’iPod','Le Razr à clapet','La Ketchup Song','Daft Punk','Les 2Be3','Footix','Le bug de l’an 2000','La Dreamcast','Crash Bandicoot','Les Sims','World of Warcraft',],
+ 3:['Bi-Bop','Le Tatoo','Le Minitel rose','Le pin’s','Les Pogs en métal','Le kini','Le Wizz MSN','Le statut « Absent »','La sonnerie polyphonique','Le forfait bloqué','Le Morning Live','Michaël Youn','Fa Si La Chanter','Ça se discute','Le Hit Machine','Charly et Lulu','Dorothée','Jacky et Corbier','Passe-Partout','La Boule de Fort Boyard','Les vachettes d’Intervilles','Le 50/50','L’appel à un ami','Le loft de Loana','La piscine de Loft Story','Le Mistral de Plus belle la vie','Navarro','Julie Lescaut','Le commissaire Moulin','Premiers Baisers','Le Miel et les Abeilles','Sauvés par le gong','Dawson','Urgences','Smallville','Heroes','La Tribu de Dana','Manau','Tomber la chemise','Alizée','Ophélie Winter','Les L5','Larusso','Tragédie','Bratisla Boys','Le Ballon d’or de Zidane','Le coup de tête de Zidane','Le but en or de Trezeguet','L’OM champion d’Europe','Basile Boli','Le Tour de France','Laure Manaudou','Le Concorde','L’éclipse de 1999','La brebis Dolly','Les 35 heures','Le passage à l’euro','Le Kinder Bueno','Le Tamagotchi qui meurt','La Game Boy Color','Le Pokédex','La carte Pokémon brillante','Le Gameboy Link Câble','Le magnétoscope qui enregistre','La télécommande perdue','Le répondeur','La cabine téléphonique','La télécarte','Le CD gravé','Napster','Le Discman qui saute','Le fond d’écran Windows XP','Clippy, le trombone de Word']
+};
+const FRED=[],QUIZ=[],REP=[],MOTS=[],DA=[];
 
 /* ---------- état ---------- */
 const KEY='soiree90';
@@ -267,11 +524,36 @@ function boot(d){
   if(!S||!Array.isArray(S.teams)||!S.teams.length)S=fresh();
   S.g=S.g||{};S.log=S.log||[];delete S._sure;if(S.g.mime)S.g.mime.on=false;if(S.g.manette)S.g.manette.mm.on=false;
   window.claude?.hot?.snapshot?.(()=>S);
-  loadMedia().then(render);render();
+  applyLevel();loadMedia().then(render);render();
   if(S.room&&location.hash!=='#joueur')openRoom();
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const gs=(id,def)=>S.g[id]||(S.g[id]=def());
+/* ---------- niveaux et paquets mélangés ---------- */
+const fill=(a,src)=>{a.length=0;a.push(...src)};
+const lvOk=l=>!S.lvl||!l||l===S.lvl;
+function applyLevel(){S.ord=S.ord||{};
+ const mk=(name,ALL,pred)=>{const k=(S.lvl||0)+':'+(name==='quiz'?(S.qth||''):'')+':'+ALL.length;let o=S.ord[name];if(!o||o.k!==k){let ix=ALL.map((x,i)=>i).filter(i=>pred(ALL[i]));if(!ix.length)ix=ALL.map((x,i)=>i);o=S.ord[name]={k,o:shuffle(ix)}}return o.o.map(i=>ALL[i])};
+ fill(QUIZ,mk('quiz',QUIZ_ALL,d=>lvOk(d[4])&&(!S.qth||d[5]===S.qth)));
+ fill(REP,mk('rep',REP_ALL,d=>lvOk(d[4])));
+ fill(DA,mk('da',DA_ALL,d=>lvOk(d[2])));
+ fill(FRED,mk('fred',FRED_ALL,d=>lvOk(d[1])).map(d=>d[0]));
+ fill(MOTS,S.lvl?MOTS_ALL[S.lvl]:[].concat(MOTS_ALL[1],MOTS_ALL[2],MOTS_ALL[3]));
+}
+function setLvl(v){S.lvl=+v||0;applyLevel();['quiz','repliques','dessins','fredonne'].forEach(k=>delete S.g[k]);if(S.g.manette)S.g.manette.fr={o:shuffle(FRED.map((_,i)=>i)),i:0,show:false};if(S.g.blindtest)S.g.blindtest.cur=null;if(S.g.paroles){S.g.paroles.cur=null;S.g.paroles.tries=0}player.pause();toast('Niveau : '+LVN[S.lvl])}
+const lvPills=()=>`<div class="pills lv"><span class="kick">Niveau</span>${LVN.map((n,k)=>btn('lvl',n,'',k).replace('<button',`<button aria-pressed="${(S.lvl||0)===k}"`)).join('')}</div>`;
+const press=(html,on)=>html.replace('<button',`<button aria-pressed="${!!on}"`);
+const picker=(lab,curName,inner)=>`<details class="pick"><summary>${lab} : ${curName}</summary>${inner}</details>`;
+/* playlists Deezer : manches sans fin */
+const PL={},PLQ={};
+const cleanT=t=>String(t).replace(/\s*[\(\[][^)\]]*[\)\]]/g,'').replace(/\s+-\s+(from|bande|générique|generique|theme|main|thème|version).*$/i,'').trim()||String(t);
+const genArt=a=>/g[ée]n[ée]rique|compilation|tv theme|top tv|club des juniors|soundtrack|studio group|theme players/i.test(a||'');
+async function plLoad(k){if(PL[k]||PLQ[k])return;PLQ[k]=1;
+ try{const d=await jsonp('https://api.deezer.com/playlist/'+PLS[k].id+'/tracks?limit=400',9000);const a=(d&&d.data||[]).filter(t=>t&&t.preview&&t.readable!==false).sort((x,y)=>(y.rank||0)-(x.rank||0));const n=a.length,seen={};
+  PL[k]=a.map((t,i)=>{PREV[t.id]={u:t.preview,t:Date.now()-30*6e4};return{t:cleanT(t.title),a:t.artist&&t.artist.name||'',id:t.id,l:1+Math.min(2,Math.floor(i*3/Math.max(1,n)))}}).filter(t=>{const z=t.t.toLowerCase();if(seen[z])return false;seen[z]=1;return true})}
+ catch(e){PL[k]=[]}PLQ[k]=0;render()}
+function plDraw(k){const P=PL[k]||[];const U=S.used||(S.used={});const used=U[k]||(U[k]=[]);let c=P.filter(t=>lvOk(t.l)&&!used.includes(t.id));if(!c.length){U[k]=[];c=P.filter(t=>lvOk(t.l))}if(!c.length)c=P;if(!c.length)return null;const t=c[Math.random()*c.length|0];U[k].push(t.id);if(U[k].length>500)U[k].shift();return{...t,k}}
+const plWait=(k,tabs,id)=>PL[k]&&!PL[k].length?`${tabs}<p class="mid">Playlist indisponible.</p><p class="note">${LOCALMSG}</p>`:`${tabs}<p class="mid">Chargement de la playlist…</p>`;
 
 /* ---------- son ---------- */
 let ac;
@@ -357,15 +639,18 @@ const vinyl=(on)=>`<svg class="vinyl${on?' spin':''}" viewBox="0 0 200 200" aria
 /* ---------- jeux ---------- */
 const G={};const SURE={};
 const btn=(act,txt,cls='',v='')=>`<button type="button" class="${cls}" data-act="${act}"${v!==''?` data-v="${esc(v)}"`:''}>${txt}</button>`;
-function shell(id,inner,ctl,pts){const g=G[id];return `<section class="band"><div class="wrap"><div class="ghead" style="--c:${g.c}"><h1>${g.name}</h1><span class="tag">${g.tag}</span><details class="rules"><summary>Règles du jeu</summary><p>${g.rules}</p></details></div><div class="stage">${inner}</div>${netPanel()}<div class="ctl">${ctl}<span class="sp"></span>${tmHtml}</div>${pts?awardBar(pts):''}</div></section>`}
+function shell(id,inner,ctl,pts){const g=G[id];return `<section class="band"><div class="wrap"><div class="ghead" style="--c:${g.c}"><h1>${g.name}</h1><span class="tag">${g.tag}</span><details class="rules"><summary>Règles du jeu</summary><p>${g.rules}</p></details>${g.lv?lvPills():''}</div><div class="stage">${inner}</div>${netPanel()}<div class="ctl">${ctl}<span class="sp"></span>${tmHtml}</div>${pts?awardBar(pts):''}</div></section>`}
 const nav=(i,n)=>`${btn('prev','◀ Précédent','',i)}<span class="kick">${i+1} / ${n}</span>${btn('next','Suivant ▶','pri',i)}`;
 
 /* Blindtest */
-G.blindtest={name:'Blindtest',tag:'années 90 et 2000',c:'#ff3d8b',icon:'note',desc:'Génériques, boys bands, tubes de l’été et pop française des années 2000.',
- rules:'On lance l’extrait (le son seulement, le titre reste caché). La première équipe qui crie (ou tape sur la table) donne sa réponse. 1 point pour le titre, 1 point pour l’artiste. Mauvaise réponse : la main passe aux autres. Personne au bout de 30 secondes ? On révèle et on passe au suivant.',
- st:()=>({r:0,i:0,rev:false,mode:'list',f:0}),
+G.blindtest={name:'Blindtest',tag:'années 90 et 2000',c:'#ff3d8b',icon:'note',lv:1,desc:'Manches prêtes ou sans fin : hits 90 et 2000, génériques de séries, d’émissions et de dessins animés, films, Disney.',
+ rules:'On lance l’extrait (le son seulement, le titre reste caché). La première équipe qui crie (ou buzze sur son téléphone) donne sa réponse. 1 point pour le titre, 1 point pour l’artiste (pour les génériques, seul le titre compte). Mauvaise réponse : la main passe aux autres. Personne au bout de 30 secondes ? On révèle et on passe au suivant. Les manches « sans fin » tirent des morceaux au hasard dans une playlist : en Facile, que des gros tubes ; en Difficile, les morceaux les moins connus.',
+ st:()=>({r:0,i:0,rev:false,mode:'list',f:0,cur:null,n:1}),
+ item(st){const R=BT[st.r];if(R.pl)return st.cur;const it=R.items[st.i];return it&&{t:it[0],a:it[1],id:it[2]}},
  view(st){
-  const tabs=`<div class="pills">${BT.map((r,k)=>btn('round',esc(r.n),'',k).replace('<button',`<button aria-pressed="${st.mode==='list'&&st.r===k}"`)).join('')}${btn('mode',`Mes MP3 (${MEDIA.audio.length})`,'','files').replace('<button',`<button aria-pressed="${st.mode==='files'}"`)}</div>`;
+  if(!BT[st.r])st.r=0;
+  const pill=(r,k)=>press(btn('round',esc(r.n),'',k),st.mode==='list'&&st.r===k);
+  const curN=st.mode==='files'?'Mes MP3':esc((BT[st.r]||BT[0]).n);const tabs=picker('Manche',curN,`<div class="pills"><span class="kick">Manches prêtes</span>${BT.map((r,k)=>r.pl?'':pill(r,k)).join('')}${press(btn('mode',`Mes MP3 (${MEDIA.audio.length})`,'','files'),st.mode==='files')}</div><div class="pills"><span class="kick">Sans fin, au hasard</span>${BT.map((r,k)=>r.pl?pill(r,k):'').join('')}</div>`);
   if(st.mode==='files'){
    const A=MEDIA.audio;
    if(!A.length)return shell('blindtest',tabs+drop('audio','Ajoute tes propres extraits')+`<p class="note">Astuce : nomme tes fichiers « Artiste - Titre.mp3 ». Le nom du fichier sert de réponse et reste caché jusqu’à la révélation.</p>`,'',[1,2]);
@@ -373,24 +658,33 @@ G.blindtest={name:'Blindtest',tag:'années 90 et 2000',c:'#ff3d8b',icon:'note',d
    return shell('blindtest',tabs+`<div class="row">${vinyl(!player.paused)}<div><p class="kick">Extrait ${f+1} sur ${A.length}</p><p class="big ${st.rev?'':'hid'}">${st.rev?esc(clean(m.name)):'Titre caché'}</p></div></div>`,
     `${btn('fprev','◀','',f)}${btn('play',player.paused?'▶ Lancer l’extrait':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler')}${btn('fnext','Suivant ▶','pri',f)}${btn('timer','Chrono 30 s','','30')}${btn('shuf','Mélanger')}<label class="btn">+ Ajouter<input type="file" accept="audio/*" multiple data-k="audio" hidden></label>${btn('clear','Tout retirer','ghost','audio')}`,[1,2]);
   }
-  const R=BT[st.r],it=R.items[st.i],q=R.g?`générique ${it[0]}`:`${it[1]} ${it[0]}`;preview(q,it[2]);const nx=R.items[st.i+1];if(nx)preview('',nx[2]);
-  return shell('blindtest',tabs+`<div class="row">${vinyl(!player.paused)}<div><p class="kick">${esc(R.n)} · morceau ${st.i+1} sur ${R.items.length}</p>${st.rev?`<p class="big">${esc(it[0])}</p><p class="mid">${esc(it[1])}</p>`:`<p class="big hid">Titre caché</p><p class="mid hid">Artiste</p>`}<p class="note" id="pv">${noPrev(it[2])?LOCALMSG:''}</p></div></div>`,
-   `${nav(st.i,R.items.length)}${btn('play',player.paused?'▶ Lancer l’extrait':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler la réponse')}${btn('timer','Chrono 30 s','','30')}`,[1,2]);
+  const R=BT[st.r];
+  if(R.pl){
+   if(!PL[R.pl]||!PL[R.pl].length){plLoad(R.pl);return shell('blindtest',plWait(R.pl,tabs),'',[1,2])}
+   if(!st.cur||st.cur.k!==R.pl){st.cur=plDraw(R.pl);st.n=1;st.rev=false;save()}
+  }
+  const it=this.item(st);if(!it)return shell('blindtest',tabs+'<p class="mid">Rien à jouer ici.</p>','',[1,2]);
+  const q=R.g?`générique ${it.t}`:`${it.a} ${it.t}`;preview(q,it.id);if(!R.pl){const nx=R.items[st.i+1];if(nx)preview('',nx[2])}
+  const showA=!(R.pl&&(R.g||genArt(it.a)));
+  const where=R.pl?`${esc(R.n)} · morceau ${st.n||1}${it.l?' · '+LVN[it.l]:''}`:`${esc(R.n)} · morceau ${st.i+1} sur ${R.items.length}`;
+  return shell('blindtest',tabs+`<div class="row">${vinyl(!player.paused)}<div><p class="kick">${where}</p>${st.rev?`<p class="big">${esc(it.t)}</p>${showA?`<p class="mid">${esc(it.a)}</p>`:''}`:`<p class="big hid">Titre caché</p>${showA?'<p class="mid hid">Artiste</p>':''}`}<p class="note" id="pv">${noPrev(it.id)?LOCALMSG:''}</p></div></div>`,
+   `${R.pl?btn('next','Morceau suivant ▶','pri'):nav(st.i,R.items.length)}${btn('play',player.paused?'▶ Lancer l’extrait':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler la réponse')}${btn('timer','Chrono 30 s','','30')}`,[1,2]);
  },
- n:st=>st.mode==='files'?MEDIA.audio.length:BT[st.r].items.length,
  act:{
-  round(st,v){st.mode='list';st.r=+v;st.i=0;st.rev=false;player.pause()},
+  round(st,v){st.mode='list';st.r=+v;st.i=0;st.rev=false;st.cur=null;player.pause()},
   mode(st){st.mode='files';st.rev=false;player.pause()},
-  next(st){const n=BT[st.r].items.length;if(st.mode==='files')return this.fnext(st);if(st.i<n-1){st.i++;st.rev=false;player.pause()}else if(st.r<BT.length-1){st.r++;st.i=0;st.rev=false;player.pause();toast('Nouvelle manche : '+BT[st.r].n)}else fin()},
-  prev(st){if(st.mode==='files')return this.fprev(st);if(st.i>0){st.i--;st.rev=false;player.pause()}else if(st.r>0){st.r--;st.i=BT[st.r].items.length-1;st.rev=false;player.pause()}},
+  next(st){if(st.mode==='files')return this.fnext(st);const R=BT[st.r];player.pause();st.rev=false;
+   if(R.pl){if(PL[R.pl]&&PL[R.pl].length){st.cur=plDraw(R.pl);st.n=(st.n||1)+1}return}
+   const n=R.items.length;if(st.i<n-1)st.i++;else if(st.r<BT.length-1&&!BT[st.r+1].pl){st.r++;st.i=0;toast('Nouvelle manche : '+BT[st.r].n)}else fin()},
+  prev(st){if(st.mode==='files')return this.fprev(st);const R=BT[st.r];if(R.pl)return;if(st.i>0){st.i--;st.rev=false;player.pause()}else if(st.r>0&&!BT[st.r-1].pl){st.r--;st.i=BT[st.r].items.length-1;st.rev=false;player.pause()}},
   fnext(st){if(st.f<MEDIA.audio.length-1){st.f++;st.rev=false;player.pause()}},
   fprev(st){if(st.f>0){st.f--;st.rev=false;player.pause()}},
   rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding()}},
   async play(st,v){
    if(!player.paused){player.pause();return}
    if(st.mode==='files'){const m=MEDIA.audio[Math.min(st.f,MEDIA.audio.length-1)];if(!m)return;if(player.src!==m.url)player.src=m.url;player.play().catch(()=>toast('Lecture refusée par le navigateur'));return}
-   const R=BT[st.r],it=R.items[st.i];
-   if(await playClip(R.g?`générique ${it[0]}`:`${it[1]} ${it[0]}`,it[2]))timer(30);
+   const R=BT[st.r],it=G.blindtest.item(st);if(!it)return;
+   if(await playClip(R.g?`générique ${it.t}`:`${it.a} ${it.t}`,it.id))timer(30);
   },
   shuf(){MEDIA.audio=shuffle(MEDIA.audio)},
   clear(st,v){if(!SURE[v]){SURE[v]=1;toast('Clique encore pour confirmer');setTimeout(()=>SURE[v]=0,3000);return 'keep'}SURE[v]=0;player.pause();clearFiles(v);st.f=0}
@@ -399,20 +693,29 @@ G.blindtest={name:'Blindtest',tag:'années 90 et 2000',c:'#ff3d8b',icon:'note',d
 /* Paroles manquantes */
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const LYQ={};
+const PSRC=['sel','fr90','fr00','h90','h00','boys','party00'];
 function autoPick(L,rand){const ls=lines(L.full).filter(x=>!/^[\[(].*[\])]$/.test(x));if(ls.length<4)return;const nz=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').trim();let k;
  if(rand)k=2+Math.floor(Math.random()*Math.max(1,ls.length-4));
  else{const c={};ls.forEach(x=>{const n=nz(x);c[n]=(c[n]||0)+1});let best=null;ls.forEach((x,i)=>{const n=nz(x);if(i>=2&&c[n]>=2&&(!best||c[n]>c[nz(ls[best])]))best=i});k=best??Math.max(2,Math.floor(ls.length/3))}
  L.full=ls.join('\n');L.pick=k;L.a=ls.slice(k-2,k).join('\n');L.b=ls.slice(k,k+2).join('\n')}
-async function fetchLyrics(i){const p=PAR[i],L=lyr(i);if(LYQ[p[2]])return;LYQ[p[2]]=1;
- const art=p[1].split(' et ')[0],tries=['track_name='+encodeURIComponent(p[0].replace(/’/g,"'"))+'&artist_name='+encodeURIComponent(art),'q='+encodeURIComponent(p[0].replace(/’/g,"'")+' '+art)];
+function song(st){if(!st.src||st.src==='sel'){const p=PAR[st.i]||PAR[0];return{t:p[0],a:p[1],id:p[2]}}return st.cur||null}
+const lyr=id=>(S.lyr||(S.lyr={}))[id]||(S.lyr[id]={a:'',b:'',cut:15});
+async function fetchLyrics(p){if(LYQ[p.id])return;LYQ[p.id]=1;const L=lyr(p.id);
+ const art=p.a.split(/ et | feat\.? | & |, /i)[0],t=p.t.replace(/’/g,"'"),tries=['track_name='+encodeURIComponent(t)+'&artist_name='+encodeURIComponent(art),'q='+encodeURIComponent(t+' '+art)];
  for(const q of tries){try{const r=await fetch('https://lrclib.net/api/search?'+q);if(!r.ok)continue;const j=await r.json();const h=Array.isArray(j)&&j.find(x=>x&&typeof x.plainLyrics==='string'&&x.plainLyrics.trim());if(h){if(!L.a&&!L.b){L.full=h.plainLyrics;autoPick(L,false);save();if(cur==='paroles')render()}return}}catch(e){}}
- LYQ[p[2]]=2;if(cur==='paroles')render()}
-const lyr=i=>(S.lyr||(S.lyr={}))[PAR[i][2]]||(S.lyr[PAR[i][2]]={a:'',b:'',cut:15});
-G.paroles={name:'Paroles manquantes',tag:'à toi de chanter',c:'#ffd23f',icon:'mic',desc:'La musique s’arrête, ton équipe chante la suite.',
- rules:'Les paroles se chargent toutes seules (le refrain est choisi automatiquement, « Autre passage » en tire un autre). L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Si une chanson n’a pas de paroles, « Préparer » permet de les coller à la main.',
- st:()=>({i:0,team:0,rev:false,edit:false}),
- view(st){const p=PAR[st.i],t=S.teams[st.team%S.teams.length],q=`${p[1]} ${p[0]}`,L=lyr(st.i);if(!L.a&&!L.b)fetchLyrics(st.i);preview(q,p[2]);if(PAR[st.i+1])preview('',PAR[st.i+1][2]);
-  if(st.edit)return shell('paroles',`<p class="kick">Préparation · ${esc(p[0])} · ${esc(p[1])}</p>
+ LYQ[p.id]=2;
+ const st=S.g.paroles;if(cur==='paroles'&&st&&st.src&&st.src!=='sel'&&st.cur&&st.cur.id===p.id&&(st.tries||0)<6){st.tries=(st.tries||0)+1;st.cur=plDraw(st.src);save()}
+ if(cur==='paroles')render()}
+G.paroles={name:'Paroles manquantes',tag:'à toi de chanter',c:'#ffd23f',icon:'mic',lv:1,desc:'La musique s’arrête, ton équipe chante la suite. Sélection ou chansons tirées au hasard.',
+ rules:'Les paroles se chargent toutes seules (le refrain est choisi automatiquement, « Autre passage » en tire un autre). L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Les sources « au hasard » tirent des chansons dans une playlist, selon le niveau choisi (Facile : les plus gros tubes). Si une chanson n’a pas de paroles, « Préparer » permet de les coller à la main.',
+ st:()=>({i:0,team:0,rev:false,edit:false,src:'sel',cur:null,n:1,tries:0}),
+ view(st){
+  const tabs=picker('Chansons',(st.src||'sel')==='sel'?'Sélection':esc(PLS[st.src].n)+' (hasard)',`<div class="pills">${PSRC.map(k=>press(btn('psrc',k==='sel'?'Sélection':esc(PLS[k].n)+' (hasard)','',k),(st.src||'sel')===k)).join('')}</div>`);
+  const rnd=st.src&&st.src!=='sel';
+  if(rnd){if(!PL[st.src]||!PL[st.src].length){plLoad(st.src);return shell('paroles',plWait(st.src,tabs),'',[1,2])}if(!st.cur||st.cur.k!==st.src){st.cur=plDraw(st.src);st.tries=0;save()}}
+  const p=song(st);if(!p)return shell('paroles',tabs+'<p class="mid">Rien ici.</p>','',[1,2]);
+  const t=S.teams[st.team%S.teams.length],q=`${p.a} ${p.t}`,L=lyr(p.id);if(!L.a&&!L.b)fetchLyrics(p);preview(q,p.id);if(!rnd&&PAR[st.i+1])preview('',PAR[st.i+1][2]);
+  if(st.edit)return shell('paroles',`<p class="kick">Préparation · ${esc(p.t)} · ${esc(p.a)}</p>
 <p class="note">À faire avant la soirée, pas devant les invités. Lance l’extrait et clique « Couper ici » juste avant la phrase à deviner. Colle ensuite les paroles entendues avant la coupe, puis celles à deviner.</p>
 <div class="row"><div><p class="mid">Lecture : <span id="ptime">0.0 s</span></p><p>Coupe réglée à <b>${L.cut.toFixed(1)} s</b></p></div></div>
 <label for="ly-full" class="kick">Colle ici toute la chanson, puis clique sur la ligne à faire deviner</label><textarea id="ly-full" data-ly="full" rows="5">${esc(L.full||'')}</textarea>
@@ -420,44 +723,55 @@ ${lines(L.full).length?`<div class="lines">${lines(L.full).map((l,k)=>btn('pick'
 <label for="ly-a" class="kick">Début des paroles (affiché)</label><textarea id="ly-a" data-ly="a" rows="3">${esc(L.a)}</textarea>
 <label for="ly-b" class="kick">Paroles à deviner (cachées)</label><textarea id="ly-b" data-ly="b" rows="3">${esc(L.b)}</textarea>`,
    `${btn('pplay',player.paused?'▶ Écouter l’extrait':'❚❚ Pause','yel')}${btn('setcut','✂ Couper ici','pri')}${btn('test','Tester la coupe')}<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(q+' paroles')}" target="_blank" rel="noopener">Chercher les paroles</a>${btn('edit','Terminé','')}`);
-  const hasL=L.a||L.b;
-  return shell('paroles',`<p class="kick">À vous : <b style="background:${COL[t.c%COL.length]};color:#111;padding:0 .4em;border-radius:8px">${esc(t.n)}</b> · chanson ${st.i+1} sur ${PAR.length}</p><p class="big">${esc(p[0])}</p><p class="mid">${esc(p[1])}</p>
-${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p><p class="mid ${st.rev?'ans':'hid'}">${st.rev?esc(L.b).replace(/\n/g,'<br>')+' »':'La suite est cachée'}</p></div>`:`<p class="note">${LYQ[p[2]]===2?'Paroles introuvables automatiquement pour cette chanson : clique « Préparer » pour les coller.':'Chargement des paroles…'}</p>`}
-<p class="note">${noPrev(p[2])?LOCALMSG:''}</p>`,
-   `${nav(st.i,PAR.length)}${btn('play',player.paused?'▶ Jouer jusqu’à la coupe':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler et écouter la suite','')}${hasL?btn('repick','Autre passage','ghost'):''}${btn('edit','✎ Préparer','ghost')}`,[1,2])},
- act:{next(st){player.pause();cutAt=null;st.rev=false;if(st.i<PAR.length-1){st.i++;st.team=(st.team+1)%S.teams.length}else fin()},prev(st){player.pause();cutAt=null;st.rev=false;if(st.i>0){st.i--;st.team=(st.team-1+S.teams.length)%S.teams.length}},
-  async play(st){if(!player.paused){player.pause();cutAt=null;return}const p=PAR[st.i],L=lyr(st.i);st.rev=false;await playClip(`${p[1]} ${p[0]}`,p[2],0,L.cut,()=>{render();timer(20);toast('À vous de chanter !')})},
-  async rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding();const p=PAR[st.i],L=lyr(st.i);await playClip(`${p[1]} ${p[0]}`,p[2],L.cut)}else player.pause()},
+  const hasL=L.a||L.b,miss=LYQ[p.id]===2;
+  return shell('paroles',tabs+`<p class="kick">À vous : <b style="background:${COL[t.c%COL.length]};color:#111;padding:0 .4em;border-radius:8px">${esc(t.n)}</b> · ${rnd?`chanson ${st.n||1}${p.l?' · '+LVN[p.l]:''}`:`chanson ${st.i+1} sur ${PAR.length}`}</p><p class="big">${esc(p.t)}</p><p class="mid">${esc(p.a)}</p>
+${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p><p class="mid ${st.rev?'ans':'hid'}">${st.rev?esc(L.b).replace(/\n/g,'<br>')+' »':'La suite est cachée'}</p></div>`:`<p class="note">${miss?(rnd?'Pas de paroles trouvées pour celle-ci : passe à la suivante.':'Paroles introuvables automatiquement pour cette chanson : clique « Préparer » pour les coller.'):'Chargement des paroles…'}</p>`}
+<p class="note">${noPrev(p.id)?LOCALMSG:''}</p>`,
+   `${rnd?btn('next','Chanson suivante ▶','pri'):nav(st.i,PAR.length)}${btn('play',player.paused?'▶ Jouer jusqu’à la coupe':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler et écouter la suite','')}${hasL?btn('repick','Autre passage','ghost'):''}${btn('edit','✎ Préparer','ghost')}`,[1,2])},
+ act:{psrc(st,v){player.pause();cutAt=null;st.src=v;st.cur=null;st.rev=false;st.n=1;st.tries=0},
+  next(st){player.pause();cutAt=null;st.rev=false;const rnd=st.src&&st.src!=='sel';if(rnd){if(PL[st.src]&&PL[st.src].length){st.cur=plDraw(st.src);st.tries=0;st.n=(st.n||1)+1;st.team=(st.team+1)%S.teams.length}return}if(st.i<PAR.length-1){st.i++;st.team=(st.team+1)%S.teams.length}else fin()},
+  prev(st){if(st.src&&st.src!=='sel')return;player.pause();cutAt=null;st.rev=false;if(st.i>0){st.i--;st.team=(st.team-1+S.teams.length)%S.teams.length}},
+  async play(st){if(!player.paused){player.pause();cutAt=null;return}const p=song(st);if(!p)return;const L=lyr(p.id);st.rev=false;await playClip(`${p.a} ${p.t}`,p.id,0,L.cut,()=>{render();timer(20);toast('À vous de chanter !')})},
+  async rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding();const p=song(st);if(!p)return;await playClip(`${p.a} ${p.t}`,p.id,lyr(p.id).cut)}else player.pause()},
   edit(st){st.edit=!st.edit;player.pause();cutAt=null},
-  async pplay(st){if(!player.paused){player.pause();return}const p=PAR[st.i];await playClip(`${p[1]} ${p[0]}`,p[2],0)},
-  repick(st){const L=lyr(st.i);if(L.full){autoPick(L,true);st.rev=false}},
-  pick(st,v){const L=lyr(st.i),ls=lines(L.full),k=+v;L.pick=k;L.a=ls.slice(Math.max(0,k-2),k).join('\n');L.b=ls.slice(k,k+2).join('\n')},
-  setcut(st){if(!player.src){toast('Lance d’abord l’extrait');return 'keep'}lyr(st.i).cut=Math.max(1,Math.round(player.currentTime*2)/2);toast('Coupe à '+lyr(st.i).cut+' s')},
-  async test(st){const p=PAR[st.i],L=lyr(st.i);await playClip(`${p[1]} ${p[0]}`,p[2],Math.max(0,L.cut-6),L.cut,()=>toast('Coupé !'))}}};
+  async pplay(st){if(!player.paused){player.pause();return}const p=song(st);await playClip(`${p.a} ${p.t}`,p.id,0)},
+  repick(st){const L=lyr(song(st).id);if(L.full){autoPick(L,true);st.rev=false}},
+  pick(st,v){const L=lyr(song(st).id),ls=lines(L.full),k=+v;L.pick=k;L.a=ls.slice(Math.max(0,k-2),k).join('\n');L.b=ls.slice(k,k+2).join('\n')},
+  setcut(st){if(!player.src){toast('Lance d’abord l’extrait');return 'keep'}const L=lyr(song(st).id);L.cut=Math.max(1,Math.round(player.currentTime*2)/2);toast('Coupe à '+L.cut+' s')},
+  async test(st){const p=song(st),L=lyr(p.id);await playClip(`${p.a} ${p.t}`,p.id,Math.max(0,L.cut-6),L.cut,()=>toast('Coupé !'))}}};
 
 /* Fredonne-le */
-G.fredonne={name:'Fredonne-le',tag:'sans les paroles',c:'#9be15d',icon:'hum',desc:'Un joueur fredonne, son équipe devine.',
- rules:'Le fredonneur se place face à l’écran, son équipe lui tourne le dos (ou ferme les yeux) le temps qu’il découvre la carte. Ensuite, il fredonne la mélodie, bouche fermée : pas de paroles, pas de « lalala ». 45 secondes pour trouver. Trouvé : 2 points. Raté : les autres peuvent voler pour 1 point.',
- st:()=>({o:shuffle(FRED.map((_,i)=>i)),i:0,team:0,show:false}),
- view(st){const t=S.teams[st.team%S.teams.length],w=FRED[st.o[st.i]];
-  return shell('fredonne',`<p class="kick">À vous : <b>${esc(t.n)}</b> · carte ${st.i+1} sur ${FRED.length}</p><div class="secret">${onPhone()?`<p class="mid">La carte est sur le téléphone de ${esc(NET.cur.act.name)}</p>`:st.show?`<p class="big">${esc(w)}</p>`:`<p class="mid">Carte secrète</p><p>Seul le fredonneur regarde. Les autres, on se retourne !</p>`}</div>`,
+const FSRC=['cartes','h90','h00','fr90','fr00','doro','ser','tv2','film90','disney'];
+const fredWord=st=>(!st.src||st.src==='cartes')?(FRED[st.o[st.i]]||FRED[0]||''):((st.deck||[])[st.i]||'');
+const fredN=st=>(!st.src||st.src==='cartes')?FRED.length:(st.deck||[]).length;
+G.fredonne={name:'Fredonne-le',tag:'sans les paroles',c:'#9be15d',icon:'hum',lv:1,desc:'Un joueur fredonne, son équipe devine. Génériques, tubes, musiques de films.',
+ rules:'Le fredonneur se place face à l’écran (ou regarde son téléphone), son équipe lui tourne le dos le temps qu’il découvre la carte. Ensuite, il fredonne la mélodie, bouche fermée : pas de paroles, pas de « lalala ». 45 secondes pour trouver. Trouvé : 2 points. Raté : les autres peuvent voler pour 1 point. Les paquets « au hasard » piochent dans une playlist selon le niveau.',
+ st:()=>({o:shuffle(FRED.map((_,i)=>i)),i:0,team:0,show:false,src:'cartes',deck:null}),
+ view(st){
+  const tabs=picker('Paquet',(st.src||'cartes')==='cartes'?'Cartes prêtes':esc(PLS[st.src].n),`<div class="pills">${FSRC.map(k=>press(btn('fsrc',k==='cartes'?'Cartes prêtes':esc(PLS[k].n),'',k),(st.src||'cartes')===k)).join('')}</div>`);
+  if(st.src&&st.src!=='cartes'&&!st.deck){if(!PL[st.src]||!PL[st.src].length){plLoad(st.src);return shell('fredonne',plWait(st.src,tabs),'',[1,2])}
+   const g=PLS[st.src].g,seen={},d=[];for(let k=0;k<80&&d.length<40;k++){const x=plDraw(st.src);if(!x||seen[x.id])continue;seen[x.id]=1;d.push(g||genArt(x.a)?'Générique : '+x.t:x.t+' – '+x.a)}st.deck=d;st.i=0;save()}
+  const t=S.teams[st.team%S.teams.length],w=fredWord(st),n=fredN(st);
+  return shell('fredonne',tabs+`<p class="kick">À vous : <b>${esc(t.n)}</b> · carte ${st.i+1} sur ${n}</p><div class="secret">${onPhone()?`<p class="mid">La carte est sur le téléphone de ${esc(NET.cur.act.name)}</p>`:st.show?`<p class="big">${esc(w)}</p>`:`<p class="mid">Carte secrète</p><p>Seul le fredonneur regarde. Les autres, on se retourne !</p>`}</div>`,
    `${btn('show',st.show?'Cacher la carte':'Voir la carte','')}${btn('go','Go ! 45 s','pri')}${btn('found','Trouvé ! +2','yel')}${btn('miss','Carte suivante','ghost')}`,[1,2])},
- act:{show(st){st.show=!st.show},go(st){st.show=false;timer(45)},found(st){award(st.team%S.teams.length,2);this.miss(st)},miss(st){stopTimer();st.show=false;st.i=(st.i+1)%FRED.length;st.team=(st.team+1)%S.teams.length},next(){},prev(){}}};
+ act:{fsrc(st,v){stopTimer();st.src=v;st.deck=null;st.i=0;st.show=false;if(v==='cartes'){st.o=shuffle(FRED.map((_,i)=>i))}},show(st){st.show=!st.show},go(st){st.show=false;timer(45)},found(st){award(st.team%S.teams.length,2);this.miss(st)},miss(st){stopTimer();st.show=false;st.i=(st.i+1)%Math.max(1,fredN(st));st.team=(st.team+1)%S.teams.length},next(){},prev(){}}};
 
 /* Quiz & répliques */
-function choiceView(id,D,st,lab){const d=D[st.i];return shell(id,`<p class="kick">${lab} ${st.i+1} sur ${D.length}</p><p class="mid">${esc(d[0])}</p><div class="choices">${d[1].map((c,k)=>`<div class="choice ${st.rev?(k===d[2]?'ok':'no'):''}" style="--c:${COL[k]}"><i>${L[k]}</i>${esc(c)}</div>`).join('')}</div>${st.rev?`<p class="ok-msg">${esc(d[3])}</p>`:''}`,
- `${nav(st.i,D.length)}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${btn('timer','Chrono 20 s','','20')}`,[1])}
+function choiceView(id,D,st,lab,top=''){if(st.i>=D.length)st.i=0;const d=D[st.i];if(!d)return shell(id,top+'<p class="mid">Aucune question ici.</p>','');const p=d[4]||1;return shell(id,top+`<span class="pts">${LVN[p]} · ${p} pt${p>1?'s':''}</span><p class="kick">${lab} ${st.i+1} sur ${D.length}${d[5]?' · '+QTH[d[5]]:''}</p><p class="mid">${esc(d[0])}</p><div class="choices">${d[1].map((c,k)=>`<div class="choice ${st.rev?(k===d[2]?'ok':'no'):''}" style="--c:${COL[k]}"><i>${L[k]}</i>${esc(c)}</div>`).join('')}</div>${st.rev?`<p class="ok-msg">${esc(d[3])}</p>`:''}`,
+ `${nav(st.i,D.length)}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${btn('timer','Chrono 20 s','','20')}`,[p])}
 const fin=()=>{location.hash='classement';setTimeout(()=>toast('Fin du jeu ! Place au classement'),50)};
 const choiceAct=D=>({next(st){if(st.i<D.length-1){st.i++;st.rev=false}else fin()},prev(st){if(st.i>0){st.i--;st.rev=false}},rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding()}}});
-G.quiz={name:'Tu te souviens ?',tag:'quiz nostalgie',c:'#3d7bff',icon:'q',desc:'Tamagotchi, Pogs, MSN, Nokia 3310 et Club Dorothée.',
- rules:'Une question, quatre réponses. Chaque équipe se met d’accord et annonce sa lettre en même temps (ou lève 1 à 4 doigts). Chaque bonne réponse vaut 1 point.',
- st:()=>({i:0,rev:false}),view:st=>choiceView('quiz',QUIZ,st,'Question'),act:choiceAct(QUIZ)};
-G.repliques={name:'Qui a dit ça ?',tag:'répliques cultes',c:'#c084fc',icon:'bub',desc:'Films et séries cultes, à reconnaître à la réplique.',
- rules:'Une réplique culte, quatre propositions. Bonus de style : l’équipe qui la rejoue avec le bon accent gagne le respect de tous (mais pas de point en plus). Chaque bonne réponse vaut 1 point.',
+G.quiz={name:'Quiz night',tag:'90 et 2000, par thèmes',c:'#3d7bff',icon:'q',lv:1,desc:`${QUIZ_ALL.length} questions en 8 thèmes : séries cultes, émissions, ciné, musique, jeux vidéo, sport…`,
+ rules:'Comme dans les quiz nights : on choisit un thème par manche (ou « Tout » pour mélanger), et le niveau. Une question, quatre réponses. Chaque équipe se met d’accord et annonce sa lettre en même temps (ou répond sur son téléphone). Une question Facile vaut 1 point, Moyenne 2 points, Difficile 3 points. Astuce : une manche de 10 questions par thème, puis on change.',
+ st:()=>({i:0,rev:false}),
+ view:st=>choiceView('quiz',QUIZ,st,'Question',`<div class="pills"><span class="kick">Thème</span>${press(btn('qth','Tout','',''),!S.qth)}${Object.keys(QTH).map(k=>press(btn('qth',QTH[k]+' ('+QUIZ_ALL.filter(d=>d[5]===k&&lvOk(d[4])).length+')','',k),S.qth===k)).join('')}</div>`),
+ act:{...choiceAct(QUIZ),qth(st,v){S.qth=v||'';applyLevel();st.i=0;st.rev=false;toast('Thème : '+(QTH[v]||'Tout'))}}};
+G.repliques={name:'Qui a dit ça ?',tag:'répliques cultes',c:'#c084fc',icon:'bub',lv:1,desc:'Films et séries cultes, à reconnaître à la réplique.',
+ rules:'Une réplique culte, quatre propositions. Bonus de style : l’équipe qui la rejoue avec le bon accent gagne le respect de tous (mais pas de point en plus). Une réplique Facile vaut 1 point, Moyenne 2, Difficile 3.',
  st:()=>({i:0,rev:false}),view:st=>choiceView('repliques',REP,st,'Réplique'),act:choiceAct(REP)};
 
 /* Devine le dessin animé */
-G.dessins={name:'Devine le dessin animé',tag:'3 indices',c:'#ff8a1f',icon:'eye',desc:'Trois indices, de plus en plus faciles. Ou tes propres images floutées.',
+G.dessins={name:'Devine le dessin animé',tag:'3 indices',c:'#ff8a1f',icon:'eye',lv:1,desc:'Trois indices, de plus en plus faciles. Ou tes propres images floutées.',
  rules:'Les indices tombent un par un. Trouvé au premier : 3 points, au deuxième : 2 points, au troisième : 1 point. Une équipe qui se trompe ne peut plus répondre sur ce dessin animé. Avec tes propres images, même principe : l’image se dévoile en trois temps.',
  st:()=>({i:0,k:1,rev:false,mode:'list',f:0}),
  view(st){
@@ -469,7 +783,7 @@ G.dessins={name:'Devine le dessin animé',tag:'3 indices',c:'#ff8a1f',icon:'eye'
    return shell('dessins',tabs+(st.rev?'':`<span class="pts">${pts} pt${pts>1?'s':''}</span>`)+`<div class="imgbox"><img src="${esc(m.url)}" alt="Image mystère" style="filter:blur(${blur}px);transform:scale(${sc});transform-origin:${ox}% ${oy}%"></div>${st.rev?`<p class="big">${esc(clean(m.name))}</p>`:`<p class="kick">Image ${f+1} sur ${A.length}</p>`}`,
     `${btn('prev','◀')}${btn('more','Moins flou','yel')}${btn('rev','Révéler')}${btn('next','Suivant ▶','pri')}${btn('timer','Chrono 30 s','','30')}<label class="btn">+ Ajouter<input type="file" accept="image/*" multiple data-k="image" hidden></label>${btn('clear','Tout retirer','ghost','image')}`,[1,2,3]);
   }
-  const d=DA[st.i],pts=4-st.k;
+  if(st.i>=DA.length)st.i=0;const d=DA[st.i],pts=4-st.k;if(!d)return shell('dessins',tabs+'<p class="mid">Rien ici.</p>','');
   return shell('dessins',tabs+(st.rev?'':`<span class="pts">${pts} pt${pts>1?'s':''}</span>`)+`<p class="kick">Dessin animé ${st.i+1} sur ${DA.length}</p><div class="clues">${d[1].map((c,k)=>`<div class="clue ${k<st.k?'on':''}">${k<st.k?esc(c):'Indice '+(k+1)}</div>`).join('')}</div>${st.rev?`<p class="big">${esc(d[0])}</p>`:''}`,
    `${nav(st.i,DA.length)}${btn('more','Indice suivant','yel')}${btn('rev',st.rev?'Cacher':'Révéler')}${btn('timer','Chrono 30 s','','30')}`,[1,2,3]);
  },
@@ -489,12 +803,12 @@ G.prix={name:'Le Juste Prix rétro',tag:'francs et euros',c:'#ffd23f',icon:'tag'
  act:choiceAct(PRIX)};
 
 /* Mime */
-G.mime={name:'Mime en 3 manches',tag:'décris, un mot, mime',c:'#ff3d8b',icon:'hand',desc:'Les mêmes cartes trois fois : décrire, un seul mot, puis mimer.',
+G.mime={name:'Mime en 3 manches',tag:'décris, un mot, mime',c:'#ff3d8b',icon:'hand',lv:1,desc:'Les mêmes cartes trois fois : décrire, un seul mot, puis mimer.',
  rules:'On tire un paquet de cartes années 90. Manche 1 : tu fais deviner avec autant de mots que tu veux, sauf le mot de la carte. Manche 2 : un seul mot. Manche 3 : mime, sans un bruit. 30 secondes par tour, 1 point par carte trouvée. Tu peux passer une carte, elle retourne sous le paquet. Les cartes sont les mêmes dans les trois manches, alors écoutez bien la première. Ceux qui devinent s’assoient dos à la télé, le joueur leur fait face et lit le mot à l’écran.',
  st:()=>({deck:[],pile:[],m:1,team:0,on:false,show:true,size:30,turn:0}),
  view(st){
   const t0=()=>S.teams[st.team%S.teams.length];
-  if(!st.deck.length)return shell('mime',`<p class="big">Combien de cartes ?</p><p>Compte environ 5 cartes par joueur. Le paquet est tiré au hasard parmi ${MOTS.length} mots des années 90 et 2000.</p><div class="pills">${[20,30,40,50].map(n=>btn('size',n+' cartes','',n).replace('<button',`<button aria-pressed="${st.size===n}"`)).join('')}</div><p class="note">Plus pratique : le paquet sur un téléphone. Ouvre cette page sur un téléphone, menu « Manette », onglet « Mime ». Le téléphone passe de main en main, la télé garde le chrono et les scores.</p>`,btn('deal','Distribuer ici, sur la télé','pri')+btn('phone','Le paquet est sur un téléphone','yel'));
+  if(!st.deck.length)return shell('mime',`<p class="big">Combien de cartes ?</p><p>Compte environ 5 cartes par joueur. Le paquet est tiré au hasard parmi ${MOTS.length} mots des années 90 et 2000 (niveau ${LVN[S.lvl||0]}).</p><div class="pills">${[20,30,40,50].map(n=>btn('size',n+' cartes','',n).replace('<button',`<button aria-pressed="${st.size===n}"`)).join('')}</div><p class="note">Plus pratique : le paquet sur un téléphone. Ouvre cette page sur un téléphone, menu « Manette », onglet « Mime ». Le téléphone passe de main en main, la télé garde le chrono et les scores.</p>`,btn('deal','Distribuer ici, sur la télé','pri')+btn('phone','Le paquet est sur un téléphone','yel'));
   if(st.deck[0]==='📱')return shell('mime',`<p class="kick">Paquet sur téléphone</p><p class="big">À vous : ${esc(t0().n)}</p><p class="mid">Le joueur prend le téléphone, son équipe se prépare. Go lance le chrono de la télé, le téléphone a le sien.</p><p class="ok-msg">À la fin du tour, le téléphone affiche le nombre de cartes trouvées : donne autant de points.</p>`,`${btn('go2','Go ! 30 s','pri')}${btn('nextteam','Équipe suivante','')}${btn('reset','Revenir au choix du paquet','ghost')}`,[1,2,3,4,5]);
   const t=t0(),names=['Décris','Un seul mot','Mime'];
   if(!st.pile.length)return shell('mime',`<p class="big">${st.m<3?'Manche '+st.m+' terminée':'Partie terminée !'}</p><p class="mid">${st.m<3?'Prochaine manche : '+names[st.m]+'. On garde les mêmes cartes.':'Toutes les cartes sont tombées trois fois. Bravo.'}</p>`,st.m<3?btn('nextm','Manche suivante','pri'):btn('reset','Nouvelle partie','pri'),[1]);
@@ -528,7 +842,7 @@ ${btn('showtxt','Montrer ma réponse en grand','pri')}`;
    else if(!M.pile.length)body=`<p class="big">${M.m<3?'Manche '+M.m+' terminée':'Partie terminée !'}</p>${M.last!==null?`<p class="ok-msg">Ce tour : ${M.last} carte${M.last>1?'s':''} trouvée${M.last>1?'s':''}. Donne +${M.last} sur la télé.</p>`:''}`,ctl=M.m<3?btn('mnextm','Manche suivante : '+MAN_NAMES[M.m],'pri'):btn('mreset','Nouvelle partie','pri');
    else if(!M.on)body=`<p class="kick">Manche ${M.m} : ${MAN_NAMES[M.m-1]} · ${M.pile.length} carte${M.pile.length>1?'s':''} restante${M.pile.length>1?'s':''}</p>${M.last!==null?`<p class="ok-msg">Tour terminé : ${M.last} carte${M.last>1?'s':''} trouvée${M.last>1?'s':''}. Donne +${M.last} sur la télé, puis passe le téléphone.</p>`:''}<p class="mid">Prêt ? Ne montre l’écran à personne.</p>`,ctl=btn('mgo','Go ! 30 s','pri')+btn('mreset','Nouveau paquet','ghost');
    else body=`<p class="kick">Manche ${M.m} : ${MAN_NAMES[M.m-1]} · trouvées : ${M.found}</p><div class="secret"><p class="big">${esc(M.pile[0])}</p></div>`,ctl=btn('mfound','Trouvé !','yel')+btn('mpass','Passer','');
-  }else{const F=st.fr,w=FRED[F.o[F.i]];
+  }else{const F=st.fr;if(F.i>=FRED.length)F.i=0;const w=FRED[F.o[F.i]]||FRED[F.i]||'';
    body=`<p class="kick">Carte ${F.i+1} sur ${FRED.length} · ne montre l’écran à personne</p><div class="secret">${F.show?`<p class="big">${esc(w)}</p>`:`<p class="mid">Carte cachée</p>`}</div>`;
    ctl=btn('fshow',F.show?'Cacher':'Voir la carte','yel')+btn('fnext','Carte suivante','')+btn('timer','Chrono 45 s','','45');
   }
@@ -573,10 +887,10 @@ async function openRoom(){
 }
 function netMode(){
  const g=G[cur];if(!g||cur==='manette')return{mode:'idle'};const st=gs(cur,g.st);
- if(cur==='blindtest'||cur==='dessins'||cur==='paroles'){const key=cur+':'+(cur==='paroles'?st.i:st.mode+(st.r||0)+'-'+(st.mode==='files'?st.f:st.i));return{mode:'buzz',key,lock:NET.lock&&NET.lock.key===key?NET.lock:null}}
- if(cur==='quiz'||cur==='repliques'){const D=cur==='quiz'?QUIZ:REP,d=D[st.i];return{mode:'choice',key:cur+':'+st.i,q:d[0],ch:d[1],rev:!!st.rev,ok:d[2]}}
+ if(cur==='blindtest'||cur==='dessins'||cur==='paroles'){const key=cur+':'+(cur==='paroles'?(st.src||'')+(song(st)||{}).id:st.mode+(st.r||0)+'-'+(st.mode==='files'?st.f:(cur==='blindtest'&&BT[st.r]&&BT[st.r].pl?(st.cur||{}).id:st.i)));return{mode:'buzz',key,lock:NET.lock&&NET.lock.key===key?NET.lock:null}}
+ if(cur==='quiz'||cur==='repliques'){const D=cur==='quiz'?QUIZ:REP,d=D[st.i];if(!d)return{mode:'idle'};return{mode:'choice',key:cur+':'+(S.lvl||0)+(S.qth||'')+':'+st.i+':'+d[0].length,q:d[0],ch:d[1],rev:!!st.rev,ok:d[2],pts:d[4]||1}}
  if(cur==='prix'){const pz=PRIX[st.i];return{mode:'number',key:'prix:'+st.i,q:pz[0]+' ('+pz[1]+')',unit:pz[2].includes('€')?'€':'F',rev:!!st.rev,ok:num(pz[2])}}
- if(cur==='fredonne'){const ti=st.team%S.teams.length;return{mode:'secret',kind:'fred',key:'fred:'+st.i,team:ti,act:activeP(ti,st.i),word:FRED[st.o[st.i]],on:true}}
+ if(cur==='fredonne'){const ti=st.team%S.teams.length;return{mode:'secret',kind:'fred',key:'fred:'+(st.src||'')+st.i,team:ti,act:activeP(ti,st.i),word:fredWord(st),on:true}}
  if(cur==='mime'&&st.deck.length&&st.deck[0]!=='📱'&&st.pile.length){const ti=st.team%S.teams.length;return{mode:'secret',kind:'mime',key:'mime:'+(st.tc||0),team:ti,act:activeP(ti,st.tc||0),word:st.on?st.pile[0]:null,on:!!st.on,m:st.m}}
  return{mode:'idle'};
 }
@@ -597,7 +911,7 @@ function hostMsg(c,d){if(!d||typeof d!=='object')return;const m=NET.cur||netMode
  if(d.t==='cmd'&&m.mode==='secret'&&m.act&&m.act.peer===c.peer&&['found','pass','go','miss'].includes(d.c))act(d.c);
 }
 function autoAward(){const m=NET.cur;if(!NET.peer||!m||!m.rev||NET.done[m.key])return;NET.done[m.key]=1;const won=[];
- if(m.mode==='choice')S.teams.forEach((t,i)=>{const a=teamAnswer(m.key,i);if(a!==null&&+a===m.ok){award(i,1,true);won.push(t.n+' +1')}});
+ if(m.mode==='choice')S.teams.forEach((t,i)=>{const a=teamAnswer(m.key,i);if(a!==null&&+a===m.ok){const p=m.pts||1;award(i,p,true);won.push(t.n+' +'+p)}});
  if(m.mode==='number'){const g=S.teams.map((t,i)=>{const a=teamAnswer(m.key,i);const v=a===null?NaN:num(a);return{i,d:isNaN(v)?Infinity:Math.abs(v-m.ok)}}).filter(x=>x.d<Infinity);
   if(g.length){const min=Math.min(...g.map(x=>x.d));g.filter(x=>x.d===min).forEach(x=>{const p=x.d<0.005?3:2;award(x.i,p,true);won.push(S.teams[x.i].n+' +'+p)})}}
  setTimeout(()=>toast(won.length?'Points : '+won.join(', '):'Personne n’a trouvé'),60)}
@@ -668,7 +982,7 @@ ${[0,1,2,3].map(k=>`<rect x="314" y="${190+k*11}" width="46" height="5" rx="2" f
 <defs><radialGradient id="gl" cx=".45" cy=".45" r=".7"><stop offset="0" stop-color="#1fc9bd" stop-opacity=".55"/><stop offset="1" stop-color="#0c2a2c" stop-opacity="0"/></radialGradient></defs>
 </svg><div class="screen" id="cd"><small>${c[0]}</small><b>${c[1]}</b></div></div>`};
 function home(){
- return `<section class="band"><div class="wrap hero"><div><h1>La soirée des années 90</h1><p>Huit jeux en équipes, un chrono et le tableau des scores en bas de l’écran. Branche l’ordi sur la télé, donne un nom à chaque équipe et lance le premier jeu.</p><p class="note">Raccourcis : ← → pour naviguer, Espace pour révéler (ou l’indice suivant), T pour le chrono, 1 à 6 pour donner un point à une équipe, Z pour annuler. Les joueurs peuvent ouvrir la même page sur leur téléphone, menu « Manette » : ardoise pour répondre en secret et paquet de cartes pour le mime. Pour le blindtest, le plus sûr reste de glisser tes MP3 dans « Mes MP3 » avant la soirée.</p></div>${tv()}</div></section>
+ return `<section class="band"><div class="wrap hero"><div><h1>La soirée des années 90 et 2000</h1><p>Huit jeux en équipes, trois niveaux de difficulté, des centaines de questions et des manches sans fin, un chrono et le tableau des scores en bas de l’écran. Branche l’ordi sur la télé, donne un nom à chaque équipe et lance le premier jeu.</p><p class="note">Raccourcis : ← → pour naviguer, Espace pour révéler (ou l’indice suivant), T pour le chrono, 1 à 6 pour donner un point à une équipe, Z pour annuler. Les joueurs peuvent ouvrir la même page sur leur téléphone, menu « Manette » : ardoise pour répondre en secret et paquet de cartes pour le mime. Le niveau (Mélange, Facile, Moyen, Difficile) se choisit en haut de chaque jeu.</p></div>${tv()}</div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><div class="sec"><h2>Les jeux</h2></div><div class="tiles">${ORDER.map(id=>{const g=G[id];return `<a class="tile" href="#${id}" style="--c:${g.c}"><div class="lab">${ico(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p></a>`}).join('')}</div></div></section>
 ${roomPanel()}<section class="band" style="padding-top:0"><div class="wrap panel"><div class="sec"><h2>Les équipes</h2><div class="pills">${S.teams.length<6?btn('addteam','+ Ajouter une équipe'):''}${btn('resetsc','Remettre les scores à zéro','ghost')}</div></div><div class="teams">${S.teams.map((t,i)=>`<div class="team" style="--c:${COL[t.c%COL.length]}"><button type="button" class="dot" data-act="color" data-v="${i}" aria-label="Changer la couleur"></button><input id="team-${i}" data-team="${i}" value="${esc(t.n)}" aria-label="Nom de l’équipe ${i+1}" maxlength="28">${S.teams.length>2?`<button type="button" class="ghost" data-act="delteam" data-v="${i}" aria-label="Supprimer ${esc(t.n)}">✕</button>`:''}</div>`).join('')}</div><p class="note">Les noms sont des exemples, change-les. Clique sur la pastille pour changer de couleur. Tout est gardé dans ce navigateur, même si tu fermes l’onglet.</p></div></section>`}
 function ranking(){const sorted=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),max=Math.max(1,...sorted.map(t=>t.s));
@@ -685,13 +999,14 @@ function render(){
  $('#app').innerHTML=html;board();document.body.classList.toggle('phone',id==='manette'||id==='joueur');document.body.classList.toggle('player',id==='joueur');
  syncAll();
  if(T)tick();
- document.title=g?g.name+' · Soirée années 90':'Soirée années 90';
+ document.title=g?g.name+' · Soirée 90 et 2000':'Soirée années 90 et 2000';
 }
 function act(name,v,el){
  const g=G[cur];
  if(name==='pt'){const [i,p]=v.split(',').map(Number);award(i,p);return}
  if(name==='timer'){timer(+v);return}
  if(name==='openroom'){openRoom();return}
+ if(name==='lvl'){setLvl(v);save();render();return}
  if(name==='unlock'){NET.lock=null;if(player.src&&player.currentTime>0&&player.currentTime<player.duration)player.play().catch(()=>{});render();return}
  if(name==='jjoin'){phoneJoin();return}
  if(name==='jteam'){ME.team=+v<0?null:+v;saveMe();if(ME.team!=null)psend({t:'hello',name:ME.name,team:ME.team,pid:PID});else NET.st&&(NET.st.myTeam=null);render();return}
@@ -709,7 +1024,7 @@ function act(name,v,el){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){e.preventDefault();act(b.dataset.act,b.dataset.v||'',b)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ly==='full'){render();return}if(t.matches('input[type=file][data-k]')){addFiles(t.files,t.dataset.k);t.value=''}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.me){ME[t.dataset.me]=t.dataset.me==='code'?t.value.toUpperCase():t.value.trim();saveMe();return}if(t.dataset.ard){gs('manette',G.manette.st).txt=t.value;save();return}if(t.dataset.ly){lyr(S.g.paroles.i)[t.dataset.ly]=t.value;save();return}if(t.dataset.team!==undefined){const tm=S.teams[+t.dataset.team];if(tm){tm.n=t.value.trim()||'Équipe '+(+t.dataset.team+1);save();board()}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.me){ME[t.dataset.me]=t.dataset.me==='code'?t.value.toUpperCase():t.value.trim();saveMe();return}if(t.dataset.ard){gs('manette',G.manette.st).txt=t.value;save();return}if(t.dataset.ly){lyr(song(S.g.paroles).id)[t.dataset.ly]=t.value;save();return}if(t.dataset.team!==undefined){const tm=S.teams[+t.dataset.team];if(tm){tm.n=t.value.trim()||'Équipe '+(+t.dataset.team+1);save();board()}}});
 document.addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(d){e.preventDefault();d.classList.remove('over');addFiles(e.dataTransfer.files,d.dataset.k)}});
