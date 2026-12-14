@@ -710,7 +710,7 @@ async function preview(q,id){
 const noPrev=k=>PREV[k]&&PREV[k].u===null;
 const LOCALMSG='Extrait indisponible ici. Vérifie la connexion internet, et ouvre l’appli depuis son adresse en ligne ou le fichier .html (la page claude.ai bloque le son).';
 /* ---------- Spotify Premium (lecture sur la télé, sans pub) ---------- */
-const SPCID_DEF='';
+const SPCID_DEF='11079ffe0b854815ba442020f0724a15';
 const SP={cid:localStorage.getItem('sp_cid')||SPCID_DEF,tok:null,exp:0,ref:localStorage.getItem('sp_ref')||null,pl:null,dev:null,playing:false,paused:true,pos:0,at:0,mode:null,uri:null,cut:null,cb:null,bp:false,err:'',st:''};
 const SPURI=location.origin+location.pathname;
 const spOn=()=>!!(SP.dev&&SP.pl);
