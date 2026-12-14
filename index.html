@@ -825,7 +825,7 @@ const vinyl=(on)=>`<svg class="vinyl${on?' spin':''}" viewBox="0 0 200 200" aria
 /* ---------- jeux ---------- */
 const G={};const SURE={};
 const btn=(act,txt,cls='',v='')=>`<button type="button" class="${cls}" data-act="${act}"${v!==''?` data-v="${esc(v)}"`:''}>${txt}</button>`;
-function shell(id,inner,ctl,pts){const g=G[id];return `<section class="band"><div class="wrap"><div class="ghead" style="--c:${g.c}"><h1>${g.name}</h1><span class="tag">${g.tag}</span>${SETUP[id]?btn('setup','⚙ Équipes et règles','ghost'):''}<details class="rules"><summary>Règles du jeu</summary><p>${g.rules}</p></details>${g.lv?lvPills():''}</div><div class="stage">${inner}</div>${netPanel()}<div class="ctl">${ctl}<span class="sp"></span>${tmHtml}</div>${pts?awardBar(pts):''}</div></section>`}
+function shell(id,inner,ctl,pts){const g=G[id];return `<section class="band"><div class="wrap"><div class="ghead" style="--c:${g.c}"><h1>${g.name}</h1><span class="tag">${g.tag}</span>${SETUP[id]?btn('setup','⚙ Équipes et règles','ghost'):''}${id!=='manette'&&G[id]&&S.g[id]&&(S.g[id].ready||!SETUP[id])?btn('reset',act.rs&&act.rs[0]===id&&Date.now()-act.rs[1]<4000?'Sûr ? Re-clique':'↺ Recommencer','ghost'):''}<details class="rules"><summary>Règles du jeu</summary><p>${g.rules}</p></details>${g.lv?lvPills():''}</div><div class="stage">${inner}</div>${netPanel()}<div class="ctl">${ctl}<span class="sp"></span>${tmHtml}</div>${pts?awardBar(pts):''}</div></section>`}
 const nav=(i,n)=>`${btn('prev','◀ Précédent','',i)}<span class="kick">${i+1} / ${n}</span>${btn('next','Suivant ▶','pri',i)}`;
 
 /* ---------- préparation de chaque jeu : équipes, niveau, thèmes, règles ---------- */
@@ -860,9 +860,11 @@ ${D.fmt?`<div class="sec"><h2>Formats <small>plusieurs choix possibles</small></
 <div class="rule"><span class="kick">Chrono</span>${opt('ctm',D.tm,c.tm,v=>v+' s')}</div>
 ${D.pts?`<div class="rule"><span class="kick">Points</span>${opt('cpts',D.pts.map(x=>x[0]),c.pts,v=>D.pts.find(x=>x[0]===v)[1])}</div>`:''}
 </div></div><div class="ctl">${btn('start','C’est parti !','pri')}${id==='blindtest'?btn('startmp3',`Jouer avec mes MP3 (${MEDIA.audio.length})`,''):''}<span class="sp"></span></div></div></section>`}
+function resetGame(id){const g=G[id],st=S.g[id];const l0=st&&st.l0!=null?st.l0:S.log.length;let n=0;while(S.log.length>l0){const l=S.log.pop();const t=S.teams[l[0]];if(t){t.s-=l[1];n++}}
+ player.pause();ytStop();stopTimer();cutAt=null;NET.lock=null;NET.out={};S.g[id]=g.st();S.g[id].ready=true;S.g[id].l0=S.log.length;if(id==='mime')S.g.mime.size=cfg('mime').n;save();board();toast(n?'On recommence : points de la partie annulés':'On recommence depuis le début')}
 function startGame(id){const g=G[id];applyLevel();const map={quiz:'quiz',repliques:'rep',dessins:'da',prix:'prix'};const o=map[id]&&S.ord&&S.ord[map[id]];
  if(o){if(o.started)o.p=(o.p+(o.n_||0))%Math.max(1,o.o.length);o.started=1;o.n_=cfg(id).n}
- applyLevel();S.g[id]=g.st();S.g[id].ready=true;if(id==='mime')S.g.mime.size=cfg('mime').n;player.pause();stopTimer();NET.lock=null}
+ applyLevel();S.g[id]=g.st();S.g[id].ready=true;S.g[id].l0=S.log.length;if(id==='mime')S.g.mime.size=cfg('mime').n;player.pause();stopTimer();NET.lock=null}
 function setupAct(name,v){const c=cfg(cur),D=SETUP[cur];
  if(name==='start'){const s=c.sel;if(D.sel&&cur!=='quiz'&&(!s||!s.length)){toast('Coche au moins un choix');return true}if(cur==='quiz'&&!(c.fmt||[]).length){toast('Coche au moins un format');return true}startGame(cur);toast(vsLine().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());return true}
  if(name==='startmp3'){startGame('blindtest');S.g.blindtest.mode='files';return true}
@@ -1371,6 +1373,7 @@ function act(name,v,el){
  if(!act.wl&&navigator.wakeLock){act.wl=1;navigator.wakeLock.request('screen').catch(()=>{act.wl=0});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})})}
  const g=G[cur];
  if(SP.pl&&!act.spa){act.spa=1;try{SP.pl.activateElement()}catch(e){}}
+ if(name==='reset'){if(act.rs&&act.rs[0]===cur&&Date.now()-act.rs[1]<4000){act.rs=null;resetGame(cur);render()}else{act.rs=[cur,Date.now()];toast('Re-clique pour recommencer la partie depuis le début');render();setTimeout(()=>{if(act.rs&&Date.now()-act.rs[1]>=4000){act.rs=null;render()}},4100)}return}
  if(name==='koff'){const p=S.g.paroles&&song(S.g.paroles);if(p){const L=lyr(p.id);L.off=Math.round(((L.off||0)+ +v)*100)/100;save();render()}return}
  if(name==='splogin'){spLogin();return}if(name==='splogout'){spLogout();return}if(name==='spcid'){const v=(($('#sp-cid')||{}).value||'').trim();if(/^[0-9a-f]{32}$/i.test(v)){SP.cid=v;localStorage.setItem('sp_cid',v);render()}else toast('Ce n’est pas un Client ID (32 caractères)');return}
  if(name==='pt'){const [i,p]=v.split(',').map(Number);award(i,p);return}
