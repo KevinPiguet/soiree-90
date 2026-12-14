@@ -693,6 +693,7 @@ const ding=()=>{beep(880,.1);setTimeout(()=>beep(1320,.18),90)};
 const player=new Audio();player.preload='auto';
 player.addEventListener('play',()=>{document.body.classList.add('playing');document.querySelectorAll('.vinyl').forEach(v=>v.classList.add('spin'))});
 player.addEventListener('pause',()=>{document.body.classList.remove('playing');document.querySelectorAll('.vinyl').forEach(v=>v.classList.remove('spin'))});
+{const pd=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'paused'),pp=HTMLMediaElement.prototype.pause;Object.defineProperty(player,'paused',{get(){return pd.get.call(player)&&!(SP.playing&&SP.mode==='clip')}});player.pause=function(){pp.call(player);if(SP.mode)spPause()}}
 
 /* ---------- extraits Deezer / iTunes (version locale) ---------- */
 const PREV={},COV={};const EQ='<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
@@ -708,10 +709,55 @@ async function preview(q,id){
 }
 const noPrev=k=>PREV[k]&&PREV[k].u===null;
 const LOCALMSG='Extrait indisponible ici. Vérifie la connexion internet, et ouvre l’appli depuis son adresse en ligne ou le fichier .html (la page claude.ai bloque le son).';
+/* ---------- Spotify Premium (lecture sur la télé, sans pub) ---------- */
+const SPCID_DEF='';
+const SP={cid:localStorage.getItem('sp_cid')||SPCID_DEF,tok:null,exp:0,ref:localStorage.getItem('sp_ref')||null,pl:null,dev:null,playing:false,paused:true,pos:0,at:0,mode:null,uri:null,cut:null,cb:null,bp:false,err:'',st:''};
+const SPURI=location.origin+location.pathname;
+const spOn=()=>!!(SP.dev&&SP.pl);
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n))).slice(0,n);
+async function spLogin(){if(!SP.cid){toast('Colle d’abord le Client ID de ton appli Spotify');return}const v=rnd(64),s=rnd(16);localStorage.setItem('sp_v',v);localStorage.setItem('sp_s',s);const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:SP.cid,scope:'streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state',redirect_uri:SPURI,code_challenge_method:'S256',code_challenge:ch,state:s})}
+async function spToken(p){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:SP.cid,...p})});const j=await r.json().catch(()=>({}));if(!j.access_token)throw new Error(j.error_description||j.error||'token');SP.tok=j.access_token;SP.exp=Date.now()+(j.expires_in||3600)*1000-60000;if(j.refresh_token){SP.ref=j.refresh_token;localStorage.setItem('sp_ref',SP.ref)}return SP.tok}
+let SPREF=null;
+async function spAccess(){if(SP.tok&&Date.now()<SP.exp)return SP.tok;if(!SP.ref)throw new Error('login');if(!SPREF)SPREF=spToken({grant_type:'refresh_token',refresh_token:SP.ref}).finally(()=>{SPREF=null});return SPREF}
+function spLogout(){try{SP.pl&&SP.pl.disconnect()}catch(e){}Object.assign(SP,{tok:null,ref:null,pl:null,dev:null,playing:false,mode:null,st:'',err:''});localStorage.removeItem('sp_ref');render()}
+async function spApi(path,opt={},retry=true){const t=await spAccess();const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}});if(r.status===401&&retry){SP.exp=0;return spApi(path,opt,false)}if(r.status===204)return{};if(!r.ok)throw new Error('spotify '+r.status);return r.json().catch(()=>({}))}
+function spInit(){if(SP.pl||!SP.ref||!SP.cid)return;SP.st='Connexion à Spotify…';
+ window.onSpotifyWebPlaybackSDKReady=()=>{const pl=new Spotify.Player({name:'Soirée 90 · télé',getOAuthToken:cb=>{spAccess().then(cb).catch(()=>{SP.err='Reconnecte Spotify';spLogout()})},volume:.9});SP.pl=pl;
+  pl.addListener('ready',({device_id})=>{SP.dev=device_id;SP.st='';SP.err='';render()});
+  pl.addListener('not_ready',()=>{SP.dev=null;render()});
+  pl.addListener('account_error',()=>{SP.err='Spotify demande un compte Premium';SP.dev=null;render()});
+  pl.addListener('authentication_error',()=>{SP.err='Connexion Spotify expirée, reconnecte-toi';spLogout()});
+  pl.addListener('initialization_error',()=>{SP.err='Ce navigateur ne peut pas lire Spotify (essaie Chrome ou Edge)';render()});
+  pl.addListener('player_state_changed',s=>{if(!s){SP.playing=false;document.body.classList.remove('playing');return}SP.paused=s.paused;SP.pos=s.position/1000;SP.at=performance.now();const was=SP.playing;SP.playing=!s.paused;document.body.classList.toggle('playing',SP.playing);document.querySelectorAll('.vinyl').forEach(v=>v.classList.toggle('spin',SP.playing));if(SP.playing&&SP.mode==='kara')kTick();if(was!==SP.playing)setTimeout(()=>{const pb=$('.ctl [data-act=play],.ctl [data-act=pplay]');if(pb)render()},50)});
+  pl.connect()};
+ if(window.Spotify&&window.Spotify.Player)window.onSpotifyWebPlaybackSDKReady();else{const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';s.onerror=()=>{SP.err='Lecteur Spotify bloqué';render()};document.head.appendChild(s)}}
+const spT=()=>SP.pos+(SP.playing?(performance.now()-SP.at)/1000:0);
+setInterval(()=>{if(SP.pl&&SP.playing)SP.pl.getCurrentState().then(s=>{if(s){SP.pos=s.position/1000;SP.at=performance.now();SP.paused=s.paused;SP.playing=!s.paused}}).catch(()=>{});
+ if(SP.mode==='clip'&&SP.cut!=null&&SP.playing&&spT()>=SP.cut){SP.cut=null;spPause();const c=SP.cb;SP.cb=null;c&&c()}},250);
+function spPause(){if(SP.pl&&SP.playing){SP.playing=false;SP.pl.pause().catch(()=>{})}}
+function spResume(){if(SP.pl){SP.pl.resume().catch(()=>{})}}
+const SPID=JSON.parse(localStorage.getItem('sp_ids')||'{}');
+async function spFind(art,title,dur){const k=(art+'|'+title).toLowerCase();if(SPID[k]!==undefined&&(!dur||SPID[k]))return SPID[k];
+ const a=String(art||'').split(/ et | feat\.? | & |, /i)[0],t=String(title||'').replace(/’/g,"'");let it=[];
+ for(const q of [a?`track:${t} artist:${a}`:t,`${a} ${t}`]){try{const j=await spApi('/search?type=track&limit=10&market=from_token&q='+encodeURIComponent(q));it=(j.tracks&&j.tracks.items||[]).filter(x=>x&&x.uri);if(it.length)break}catch(e){return null}}
+ let best=it[0]||null;if(best&&dur){best=it.slice().sort((x,y)=>Math.abs(x.duration_ms/1000-dur)-Math.abs(y.duration_ms/1000-dur))[0];if(Math.abs(best.duration_ms/1000-dur)>8)best=null}
+ const r=best?{u:best.uri,d:best.duration_ms/1000,cv:(best.album&&best.album.images&&best.album.images[1]||{}).url||''}:'';SPID[k]=r;try{localStorage.setItem('sp_ids',JSON.stringify(SPID))}catch(e){}return r}
+async function spPlay(uri,from,mode){try{SP.pl.activateElement&&SP.pl.activateElement()}catch(e){}HTMLMediaElement.prototype.pause.call(player);cutAt=null;try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}SP.mode=mode;SP.uri=uri;await spApi('/me/player/play?device_id='+SP.dev,{method:'PUT',body:JSON.stringify({uris:[uri],position_ms:Math.max(0,Math.round(from*1000))})});SP.pos=from;SP.at=performance.now();return true}
+async function spClip(art,title,id){const f=await spFind(art,title);if(!f)return false;if(f.cv&&id&&!COV[id])COV[id]=f.cv;const from=Math.min(60,f.d*.3);SP.cut=from+30;SP.cb=null;try{await spPlay(f.u,from,'clip');return true}catch(e){toast('Spotify ne répond pas, on passe à l’extrait');return false}}
+function spBox(){if(!SP.cid)return `<div class="panel spbox"><div class="sec"><h2>Musique sans pub</h2></div><p class="note">Avec Spotify Premium, la télé joue les vrais morceaux en entier. Colle le Client ID de ton appli Spotify :</p><div class="pills"><input id="sp-cid" placeholder="Client ID" autocomplete="off" style="flex:1;min-width:12em">${btn('spcid','OK','pri')}</div></div>`;
+ const st=spOn()?'<span class="ok-msg">Spotify connecté ✓ morceaux entiers, sans pub</span>':SP.ref?`<span class="note">${esc(SP.err||SP.st||'Connexion à Spotify…')}</span>`:`<span class="note">${esc(SP.err||'Morceaux entiers et sans pub avec Premium.')}</span>`;
+ return `<div class="panel spbox"><div class="sec"><h2>Spotify</h2>${SP.ref?btn('splogout','Déconnecter','ghost'):btn('splogin','Connecter Spotify','pri')}</div>${st}</div>`}
+(function spBoot(){const u=new URLSearchParams(location.search),c=u.get('code'),s=u.get('state');
+ if(c&&s&&s===localStorage.getItem('sp_s')){history.replaceState(null,'',SPURI+'#accueil');localStorage.removeItem('sp_s');spToken({grant_type:'authorization_code',code:c,redirect_uri:SPURI,code_verifier:localStorage.getItem('sp_v')||''}).then(()=>{spInit();render()}).catch(e=>{SP.err='Connexion Spotify refusée ('+e.message+')';render()});return}
+ if(u.get('error')&&s){history.replaceState(null,'',SPURI+'#accueil');SP.err='Connexion Spotify annulée'}
+ if(SP.ref&&location.hash!=='#joueur')setTimeout(spInit,0)})();
 /* coupe automatique */
 let cutAt=null,onCut=null;
 setInterval(()=>{if(cutAt!==null&&!player.paused&&player.currentTime>=cutAt){player.pause();cutAt=null;beep(300,.25,'triangle',.08);const c=onCut;onCut=null;c&&c()}const pt=$('#ptime');if(pt)pt.textContent=player.currentTime.toFixed(1)+' s'},50);
 async function playClip(q,id,from=0,cut=null,cb=null){
+  if(spOn()&&cut==null&&await spClip('',q,id))return true;SP.mode=null;
   toast('Chargement de l’extrait…');
   const u=await preview(q,id);
   if(!u){render();toast('Extrait indisponible');return false}
@@ -889,8 +935,8 @@ function parDraw(st){const c=cfg('paroles'),used=new Set((st.h||[]).map(x=>x.id)
 const PIPED=['https://api.piped.private.coffee','https://pipedapi.ducks.party'];
 let YTP=null,YTR=null,KRAF=0,KCUT=null,KCB=null,KSTOP=null;
 function ytLoad(){if(YTR)return YTR;YTR=new Promise((res,rej)=>{const t=setTimeout(()=>{YTR=null;rej(new Error('yt'))},12000);window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player('ytbox',{width:200,height:200,playerVars:{controls:0,disablekb:1,playsinline:1,fs:0,rel:0},events:{onReady:()=>{clearTimeout(t);res(YTP)},onStateChange:e=>{document.body.classList.toggle('playing',e.data===1);if(e.data===1||e.data===2)kTick()}}})};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(t);YTR=null;rej(new Error('yt'))};document.head.appendChild(s)});return YTR}
-const ytPlaying=()=>{try{return YTP&&YTP.getPlayerState&&YTP.getPlayerState()===1}catch(e){return false}};
-function ytStop(){try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}KCUT=null;KSTOP=null;clearTimeout(KRAF)}
+const ytPlaying=()=>{if(SP.mode==='kara'&&SP.playing)return true;try{return YTP&&YTP.getPlayerState&&YTP.getPlayerState()===1}catch(e){return false}};
+function ytStop(){if(SP.mode==='kara')spPause();try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}KCUT=null;KSTOP=null;clearTimeout(KRAF)}
 async function ytFind(p,dur){const q=encodeURIComponent(p.a.split(/ et | feat\.? | & |, /i)[0]+' '+p.t);
  for(const a of PIPED){try{const c=new AbortController();setTimeout(()=>c.abort(),7000);const r=await fetch(a+'/search?q='+q+'&filter=music_songs',{signal:c.signal});if(!r.ok)continue;const j=await r.json();const it=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).slice(0,6);if(!it.length)continue;
   let best=it[0];if(dur)best=it.slice().sort((x,y)=>Math.abs((x.duration||0)-dur)-Math.abs((y.duration||0)-dur))[0];if(dur&&Math.abs((best.duration||0)-dur)>6)return '';return best.url.split('v=')[1].split('&')[0]}catch(e){}}
@@ -900,17 +946,18 @@ function kPick(L,rand){const ls=L.sync;if(!ls||ls.length<6)return;const nz=x=>x.
  if(rand)k=3+Math.floor(Math.random()*Math.max(1,ls.length-5));
  else{const c={};ls.forEach(x=>{const n=nz(x[1]);c[n]=(c[n]||0)+1});let best=null;ls.forEach((x,i)=>{const n=nz(x[1]);if(i>=3&&i<ls.length-1&&c[n]>=2&&(!best||c[n]>c[nz(ls[best][1])]))best=i});k=best??Math.max(3,Math.floor(ls.length/3))}
  L.pick=k;L.a=ls.slice(k-2,k).map(x=>x[1]).join('\n');L.b=ls.slice(k,k+2).map(x=>x[1]).join('\n')}
-const karaOk=L=>!!(L&&L.sync&&L.sync.length>5&&L.yt&&L.pick!=null);
+const karaOk=L=>!!(L&&L.sync&&L.sync.length>5&&(L.yt||(spOn()&&L.sp&&L.sp.u))&&L.pick!=null);
 function karaHtml(L,rev){const ls=L.sync,k=L.pick,from=Math.max(0,k-3),to=Math.min(ls.length-1,k+1);let h='';
  for(let j=from;j<=to;j++){const hidden=!rev&&j>=k;const txt=hidden?ls[j][1].split(/\s+/).map(w=>'▁'.repeat(Math.min(6,Math.max(2,w.length)))).join(' '):esc(ls[j][1]);h+=`<p class="kl${hidden?' kh':''}${j===k?' kt':''}" data-j="${j}"><span data-t="${esc(hidden?'':ls[j][1])}">${txt}</span></p>`}
  return `<div class="kara" id="kara">${h}</div>`}
-function kTick(){clearTimeout(KRAF);const step=()=>{const st=S.g.paroles,p=song(st),L=p&&lyr(p.id);if(!YTP||!L||!L.sync){return}let t=0;try{t=YTP.getCurrentTime()}catch(e){}
+const kPause=()=>{if(SP.mode==='kara')spPause();else try{YTP.pauseVideo()}catch(e){}};
+function kTick(){clearTimeout(KRAF);const step=()=>{const st=S.g.paroles,p=song(st),L=p&&lyr(p.id);if((!YTP&&SP.mode!=='kara')||!L||!L.sync){return}let t=0;try{t=SP.mode==='kara'?spT():YTP.getCurrentTime()}catch(e){}
   const ls=L.sync;let j=-1;for(let i=0;i<ls.length;i++){if(ls[i][0]<=t+.05)j=i;else break}
   document.querySelectorAll('#kara .kl').forEach(el=>{const i=+el.dataset.j;el.classList.toggle('now',i===j);el.classList.toggle('past',i<j);const nx=ls[i+1]?ls[i+1][0]:ls[i][0]+4;const pr=i<j?1:i>j?0:Math.min(1,Math.max(0,(t-ls[i][0])/Math.max(.5,Math.min(nx-ls[i][0],8))));el.style.setProperty('--p',(pr*100).toFixed(1)+'%')});
-  if(KCUT!=null&&t>=KCUT){const cb=KCB;KCUT=null;KCB=null;try{YTP.pauseVideo()}catch(e){}beep(300,.25,'triangle',.08);cb&&cb();return}
-  if(KSTOP!=null&&t>=KSTOP){KSTOP=null;try{YTP.pauseVideo()}catch(e){}return}
+  if(KCUT!=null&&t>=KCUT){const cb=KCB;KCUT=null;KCB=null;kPause();beep(300,.25,'triangle',.08);cb&&cb();return}
+  if(KSTOP!=null&&t>=KSTOP){KSTOP=null;kPause();return}
   if(ytPlaying())KRAF=setTimeout(step,40)};KRAF=setTimeout(step,0)}
-async function karaPlay(L,from,cut,stop,cb){player.pause();toast('Chargement de la chanson…');let P;try{P=await ytLoad()}catch(e){toast('Lecteur karaoké indisponible');return false}
+async function karaPlay(L,from,cut,stop,cb){if(spOn()&&L.sp&&L.sp.u){KCUT=cut;KCB=cb;KSTOP=stop;try{await spPlay(L.sp.u,from,'kara');kTick();return true}catch(e){toast('Spotify ne répond pas, on passe à YouTube')}}if(!L.yt)return false;player.pause();SP.mode=null;toast('Chargement de la chanson…');let P;try{P=await ytLoad()}catch(e){toast('Lecteur karaoké indisponible');return false}
  KCUT=cut;KCB=cb;KSTOP=stop;try{const vid=P.getVideoData&&P.getVideoData().video_id;if(vid!==L.yt)P.loadVideoById({videoId:L.yt,startSeconds:from});else{P.seekTo(from,true);P.playVideo()}}catch(e){return false}
  setTimeout(()=>{if(!ytPlaying())toast('Clique encore une fois si le son ne démarre pas')},4000);kTick();return true}
 async function fetchLyrics(p){if(LYQ[p.id])return;LYQ[p.id]=1;const L=lyr(p.id);
@@ -924,7 +971,7 @@ G.paroles={name:'Paroles manquantes',tag:'à toi de chanter',c:'#ffd23f',icon:'m
  st:()=>({h:[],p:-1,rev:false,edit:false,tries:0,bad:[]}),
  view(st){const c=cfg('paroles');if(!st.h)st.h=[];
   if(st.p<0){const wait=(c.sel||[]).filter(k=>k!=='sel'&&!PL[k]);if(wait.length){wait.forEach(plLoad);return shell('paroles','<p class="mid">Chargement des playlists…</p>','',[1,2])}const x=parDraw(st);if(!x)return shell('paroles',`<p class="mid">Rien à jouer avec ces choix.</p><p class="note">${LOCALMSG}</p>`,'',[1,2]);st.h.push(x);st.p=0;save()}
-  const p=song(st),t=S.teams[st.p%S.teams.length],q=`${p.a} ${p.t}`,L=lyr(p.id);if((!L.a&&!L.b)||(L.sync===undefined&&!L.manual))fetchLyrics(p);preview(q,p.id);
+  const p=song(st),t=S.teams[st.p%S.teams.length],q=`${p.a} ${p.t}`,L=lyr(p.id);if((!L.a&&!L.b)||(L.sync===undefined&&!L.manual))fetchLyrics(p);if(spOn()&&L.sync&&L.sp===undefined){L.sp=null;spFind(p.a,p.t,L.dur).then(r=>{L.sp=r||'';save();if(cur==='paroles')render()})}preview(q,p.id);
   if(st.edit)return shell('paroles',`<p class="kick">Préparation · ${esc(p.t)} · ${esc(p.a)}</p>
 <p class="note">À faire avant la soirée, pas devant les invités. Lance l’extrait et clique « Couper ici » juste avant la phrase à deviner. Colle ensuite les paroles entendues avant la coupe, puis celles à deviner.</p>
 <div class="row"><div><p class="mid">Lecture : <span id="ptime">0.0 s</span></p><p>Coupe réglée à <b>${L.cut.toFixed(1)} s</b></p></div></div>
@@ -1199,7 +1246,7 @@ function syncAll(){if(!NET.peer)return;const m=NET.cur;NET.conns.forEach(c=>sync
 function hostMsg(c,d){if(!d||typeof d!=='object')return;const m=NET.cur||netMode();
  if(d.t==='hello'){const team=Math.min(Math.max(0,d.team|0),S.teams.length-1);NET.pl[c.peer]={peer:c.peer,name:String(d.name||'Joueur').slice(0,20),team,pid:String(d.pid||c.peer).slice(0,24),at:NET.pl[c.peer]?.at||Date.now()};render();return}
  const me=NET.pl[c.peer];if(!me)return;
- if(d.t==='buzz'&&m.mode==='buzz'&&!m.lock&&d.key===m.key&&!m.rev&&!((NET.out||{})[m.key]||[]).includes(me.team)){NET.lock={key:m.key,name:me.name,team:me.team,peer:c.peer};player.pause();try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}stopTimer();beep(988,.15,'square',.09);setTimeout(()=>beep(1480,.35,'square',.09),130);render();return}
+ if(d.t==='buzz'&&m.mode==='buzz'&&!m.lock&&d.key===m.key&&!m.rev&&!((NET.out||{})[m.key]||[]).includes(me.team)){NET.lock={key:m.key,name:me.name,team:me.team,peer:c.peer};SP.bp=SP.playing;player.pause();try{YTP&&YTP.pauseVideo&&YTP.pauseVideo()}catch(e){}stopTimer();beep(988,.15,'square',.09);setTimeout(()=>beep(1480,.35,'square',.09),130);render();return}
  if(d.t==='ans'&&(m.mode==='choice'||m.mode==='number')&&d.key===m.key&&!m.rev){(NET.ans[m.key]||(NET.ans[m.key]={}))['p'+me.pid]={v:String(d.v).slice(0,40),team:me.team,at:Date.now()};beep(700,.05);render();return}
  if(d.t==='cmd'&&m.mode==='secret'&&m.act&&m.act.peer===c.peer&&['found','pass','go','miss'].includes(d.c))act(d.c);
 }
@@ -1282,7 +1329,7 @@ function home(){const c=countdown();
   room=`<div class="panel hroom"><div class="qr">${qr}</div><div><p class="kick">Téléphones : code de la salle</p><p class="code">${esc(NET.code)}</p><p class="note">Scanne le QR code, ou ouvre ${esc(joinBase())}#joueur et tape le code.</p></div></div>`}
  else room=`<div class="panel"><div class="sec"><h2>Les téléphones</h2>${btn('openroom','Connecter','pri')}</div><p class="note">Chacun rejoint avec son téléphone : buzzer, réponses en secret, points donnés tout seuls.</p>${NET.status?`<p class="ok-msg">${esc(NET.status)}</p>`:''}</div>`;
  const teams=`<div class="panel"><div class="sec"><h2>Les équipes</h2><div class="pills">${S.teams.length<6?btn('addteam','+'):''}${btn('resetsc','Scores à zéro','ghost')}</div></div><div class="hteams">${S.teams.map((t,i)=>{const pl=NET.peer?teamPlayers(i).map(x=>x.name):[];const mem=[t.m,...pl].filter(Boolean).join(', ');return `<div class="team" style="--c:${COL[t.c%COL.length]}"><button type="button" class="dot" data-act="color" data-v="${i}" aria-label="Changer la couleur"></button><input id="team-${i}" data-team="${i}" value="${esc(t.n)}" aria-label="Nom de l’équipe ${i+1}" maxlength="28">${S.teams.length>2?`<button type="button" class="ghost" data-act="delteam" data-v="${i}" aria-label="Supprimer ${esc(t.n)}">✕</button>`:''}${mem?`<span class="pl">${esc(mem)}</span>`:''}</div>`}).join('')}</div></div>`;
- return `<section class="band"><div class="wrap hgrid"><div class="hl"><div class="htitle"><h1>La soirée des années 90 et 2000</h1><div class="cdb" id="cd"><small>${c[0]}</small><b>${c[1]}</b></div></div><div class="tiles">${ORDER.map(id=>{const g=G[id];return `<a class="tile" href="#${id}" style="--c:${g.c}"><div class="lab">${ico(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p></a>`}).join('')}</div><p class="note">Raccourcis : ← → pour naviguer, Espace pour révéler, T pour le chrono, 1 à 6 pour donner un point, Z pour annuler. Chaque jeu commence par sa préparation : équipes, niveau, thèmes et règles.</p></div><div class="hr">${room}${teams}</div></div></section>`}
+ return `<section class="band"><div class="wrap hgrid"><div class="hl"><div class="htitle"><h1>La soirée des années 90 et 2000</h1><div class="cdb" id="cd"><small>${c[0]}</small><b>${c[1]}</b></div></div><div class="tiles">${ORDER.map(id=>{const g=G[id];return `<a class="tile" href="#${id}" style="--c:${g.c}"><div class="lab">${ico(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p></a>`}).join('')}</div><p class="note">Raccourcis : ← → pour naviguer, Espace pour révéler, T pour le chrono, 1 à 6 pour donner un point, Z pour annuler. Chaque jeu commence par sa préparation : équipes, niveau, thèmes et règles.</p></div><div class="hr">${room}${spBox()}${teams}</div></div></section>`}
 function ranking(){const sorted=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),max=Math.max(1,...sorted.map(t=>t.s));
  return `<section class="band"><div class="wrap panel"><div class="sec"><h2>${sorted[0].s===0?'Le classement':sorted[1]&&sorted[1].s===sorted[0].s?'Égalité en tête !':'En tête : '+esc(sorted[0].n)}</h2>${btn('resetsc','Remettre à zéro','ghost')}</div><div class="rank">${sorted.map(t=>`<div class="r"><span>${esc(t.n)}</span><div class="bar" style="--c:${COL[t.c%COL.length]};width:${Math.max(4,t.s/max*100)}%"></div><span class="sc">${t.s}</span></div>`).join('')}</div></div></section>`}
 
@@ -1309,6 +1356,8 @@ function act(name,v,el){
  if(['next','prev','found','miss','pass','bwin','rev','go','go2','start','more','unlock'].includes(name)){const now=Date.now();if(LASTA[0]===name&&now-LASTA[1]<450)return;LASTA=[name,now]}
  if(!act.wl&&navigator.wakeLock){act.wl=1;navigator.wakeLock.request('screen').catch(()=>{act.wl=0});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})})}
  const g=G[cur];
+ if(SP.pl&&!act.spa){act.spa=1;try{SP.pl.activateElement()}catch(e){}}
+ if(name==='splogin'){spLogin();return}if(name==='splogout'){spLogout();return}if(name==='spcid'){const v=(($('#sp-cid')||{}).value||'').trim();if(/^[0-9a-f]{32}$/i.test(v)){SP.cid=v;localStorage.setItem('sp_cid',v);render()}else toast('Ce n’est pas un Client ID (32 caractères)');return}
  if(name==='pt'){const [i,p]=v.split(',').map(Number);award(i,p);return}
  if(name==='timer'){timer(+v);return}
  if(name==='openroom'){openRoom();return}
@@ -1316,8 +1365,8 @@ function act(name,v,el){
  if(SETUP[cur]&&setupAct(name,v)){save();render();return}
  if(name==='mvp'){const p=NET.pl[v];if(p){p.team=(p.team+1)%S.teams.length;render()}return}
  if(name==='mixp'){shuffle(Object.values(NET.pl)).forEach((p,i)=>p.team=i%S.teams.length);toast('Équipes mélangées');render();return}
- if(name==='bwin'){const lk=NET.lock;if(lk){award(lk.team,+v||1);NET.lock=null;const st=gs(cur,G[cur].st);if(!st.rev&&G[cur].act.rev){const r=G[cur].act.rev.call(G[cur].act,st);if(r&&r.then)r.then(()=>{save();render()})}save();render()}return}
- if(name==='unlock'){const lk=NET.lock;if(lk){const o=(NET.out||(NET.out={}))[lk.key]||(NET.out[lk.key]=[]);if(!o.includes(lk.team))o.push(lk.team);if(o.length>=S.teams.length)NET.out[lk.key]=[]}NET.lock=null;if(ytPlaying()===false&&YTP&&S.g.paroles&&cur==='paroles'){try{YTP.playVideo();kTick()}catch(e){}}if(player.src&&player.currentTime>0&&player.currentTime<player.duration)player.play().catch(()=>{});render();return}
+ if(name==='bwin'){SP.bp=false;const lk=NET.lock;if(lk){award(lk.team,+v||1);NET.lock=null;const st=gs(cur,G[cur].st);if(!st.rev&&G[cur].act.rev){const r=G[cur].act.rev.call(G[cur].act,st);if(r&&r.then)r.then(()=>{save();render()})}save();render()}return}
+ if(name==='unlock'){if(SP.bp){SP.bp=false;spResume();if(SP.mode==='kara')setTimeout(kTick,400)}const lk=NET.lock;if(lk){const o=(NET.out||(NET.out={}))[lk.key]||(NET.out[lk.key]=[]);if(!o.includes(lk.team))o.push(lk.team);if(o.length>=S.teams.length)NET.out[lk.key]=[]}NET.lock=null;if(ytPlaying()===false&&YTP&&S.g.paroles&&cur==='paroles'){try{YTP.playVideo();kTick()}catch(e){}}if(player.src&&player.currentTime>0&&player.currentTime<player.duration)player.play().catch(()=>{});render();return}
  if(name==='jjoin'){phoneJoin();return}
  if(name==='jteam'){ME.team=+v<0?null:+v;saveMe();if(ME.team!=null)psend({t:'hello',name:ME.name,team:ME.team,pid:PID});else NET.st&&(NET.st.myTeam=null);render();return}
  if(name==='jbuzz'){if(NET.st)psend({t:'buzz',key:NET.st.key});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};return}
