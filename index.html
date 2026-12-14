@@ -61,6 +61,7 @@ footer#board{flex:none;position:sticky;bottom:0;background:#111;color:#fff;paddi
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
 .team{display:flex;gap:10px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px;box-shadow:4px 4px 0 var(--sh)}
 .team input{flex:1;border-width:2px}
+.team input[data-tm]{flex-basis:100%;font-size:.9em}
 .dot{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);background:var(--c);flex:none;padding:0;min-height:0;box-shadow:none}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--sh);padding:clamp(14px,2vw,26px)}
 .note{font-size:.85em;color:var(--soft)}
@@ -71,6 +72,7 @@ footer#board{flex:none;position:sticky;bottom:0;background:#111;color:#fff;paddi
 details.rules{margin-inline-start:auto;max-width:44em}
 details.rules summary{cursor:pointer;font-weight:700;background:#111;color:#fff;border-radius:999px;padding:.35em 1em;list-style:none;min-height:44px;display:flex;align-items:center}
 details.rules[open] summary{margin-bottom:8px}
+p.vs{font-family:Bungee,sans-serif;font-size:clamp(20px,3vw,34px);display:flex;flex-wrap:wrap;gap:.3em .5em;align-items:center;margin:4px 0 12px}p.vs b{background:var(--c);border:3px solid var(--line);border-radius:12px;padding:.05em .4em;color:#111}p.vs i{font-style:normal;font-size:.6em}.setup .sec h2 small{font-family:Rubik,sans-serif;font-size:.5em;opacity:.7;margin-left:.5em}.setup .sec{margin-top:18px}.team .tp{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.team{flex-wrap:wrap}button.chip-p{min-height:36px;padding:.2em .8em;border-radius:999px;font-size:.9em}.rule{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.rule .kick{min-width:12em}.pills.sel button[aria-pressed=true]{background:#111;color:var(--yel)}
 details.pick{margin-bottom:10px}details.pick summary{cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:.5em;border:3px solid var(--line);border-radius:999px;padding:.3em 1em;min-height:44px;background:#fff;list-style:none}details.pick summary::after{content:"▾"}details.pick[open] summary{margin-bottom:8px}details.pick .pills{margin-bottom:6px}
 details.rules p{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px 16px;margin:0}
 .stage{background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:8px 8px 0 var(--sh);padding:clamp(18px,3vw,44px);min-height:38vh;display:flex;flex-direction:column;gap:14px;justify-content:center;position:relative}
@@ -494,7 +496,7 @@ const DA_ALL=[
  ['Gargoyles',['Des statues qui prennent vie la nuit.','Elles ont dormi mille ans dans un château écossais.','Elles protègent New York, perchées sur un gratte-ciel.'],3],
  ['Batman, la série animée',['Un milliardaire orphelin.','Gotham City.','Son majordome s’appelle Alfred.'],1],
 ];
-const PRIX=[
+const PRIX_ALL=[
  ['Une Game Boy à sa sortie en France','1990','590 F','environ 90 €','presse-citron.net'],
  ['Une PlayStation à sa sortie','1995','2 099 F','environ 320 €','moneyvox.fr'],
  ['Une PlayStation 2 à sa sortie','novembre 2000','2 990 F','environ 456 €','moneyvox.fr'],
@@ -512,7 +514,7 @@ const MOTS_ALL={
  2:['Pogs','Minitel','MSN Messenger','Skyblog','Club Dorothée','Sailor Moon','Backstreet Boys','Lorie','Loft Story','Le Père Fouras','Hélène et les Garçons','Les Visiteurs','Jacquouille','Furby','Diddl','Polly Pocket','Kinder Surprise','La Tecktonik','Super Mario 64','Les Razmoket','Totally Spies','Inspecteur Gadget','Le Prince de Bel-Air','Buffy','X-Files','Les Guignols','Lara Croft','La disquette','La Nintendo 64','Pokémon Rouge','Le modem 56k','Le Maillon faible','Intervilles','Le Bigdil','Kaamelott','Un gars, une fille','Caméra Café','Plus belle la vie','Desperate Housewives','Prison Break','Lost','Dr House','Charmed','Sabrina','Le Caméléon','Les Minikeums','Code Lyoko','Oggy et les Cafards','Titeuf','Brice de Nice','OSS 117','Bienvenue chez les Ch’tis','Taxi','Le Cinquième Élément','La Cité de la peur','Amélie Poulain','Les Choristes','Nouvelle Star','Popstars','Motus','Questions pour un champion','N’oubliez pas les paroles','L’iPod','Le Razr à clapet','La Ketchup Song','Daft Punk','Les 2Be3','Footix','Le bug de l’an 2000','La Dreamcast','Crash Bandicoot','Les Sims','World of Warcraft',],
  3:['Bi-Bop','Le Tatoo','Le Minitel rose','Le pin’s','Les Pogs en métal','Le kini','Le Wizz MSN','Le statut « Absent »','La sonnerie polyphonique','Le forfait bloqué','Le Morning Live','Michaël Youn','Fa Si La Chanter','Ça se discute','Le Hit Machine','Charly et Lulu','Dorothée','Jacky et Corbier','Passe-Partout','La Boule de Fort Boyard','Les vachettes d’Intervilles','Le 50/50','L’appel à un ami','Le loft de Loana','La piscine de Loft Story','Le Mistral de Plus belle la vie','Navarro','Julie Lescaut','Le commissaire Moulin','Premiers Baisers','Le Miel et les Abeilles','Sauvés par le gong','Dawson','Urgences','Smallville','Heroes','La Tribu de Dana','Manau','Tomber la chemise','Alizée','Ophélie Winter','Les L5','Larusso','Tragédie','Bratisla Boys','Le Ballon d’or de Zidane','Le coup de tête de Zidane','Le but en or de Trezeguet','L’OM champion d’Europe','Basile Boli','Le Tour de France','Laure Manaudou','Le Concorde','L’éclipse de 1999','La brebis Dolly','Les 35 heures','Le passage à l’euro','Le Kinder Bueno','Le Tamagotchi qui meurt','La Game Boy Color','Le Pokédex','La carte Pokémon brillante','Le Gameboy Link Câble','Le magnétoscope qui enregistre','La télécommande perdue','Le répondeur','La cabine téléphonique','La télécarte','Le CD gravé','Napster','Le Discman qui saute','Le fond d’écran Windows XP','Clippy, le trombone de Word']
 };
-const FRED=[],QUIZ=[],REP=[],MOTS=[],DA=[];
+const FRED=[],QUIZ=[],REP=[],MOTS=[],DA=[],PRIX=[];
 
 /* ---------- état ---------- */
 const KEY='soiree90';
@@ -533,14 +535,17 @@ const gs=(id,def)=>S.g[id]||(S.g[id]=def());
 const fill=(a,src)=>{a.length=0;a.push(...src)};
 const lvOk=l=>!S.lvl||!l||l===S.lvl;
 function applyLevel(){S.ord=S.ord||{};
- const mk=(name,ALL,pred)=>{const k=(S.lvl||0)+':'+(name==='quiz'?(S.qth||''):'')+':'+ALL.length;let o=S.ord[name];if(!o||o.k!==k){let ix=ALL.map((x,i)=>i).filter(i=>pred(ALL[i]));if(!ix.length)ix=ALL.map((x,i)=>i);o=S.ord[name]={k,o:shuffle(ix)}}return o.o.map(i=>ALL[i])};
- fill(QUIZ,mk('quiz',QUIZ_ALL,d=>lvOk(d[4])&&(!S.qth||d[5]===S.qth)));
- fill(REP,mk('rep',REP_ALL,d=>lvOk(d[4])));
- fill(DA,mk('da',DA_ALL,d=>lvOk(d[2])));
- fill(FRED,mk('fred',FRED_ALL,d=>lvOk(d[1])).map(d=>d[0]));
+ const mk=(name,ALL,pred,extra='')=>{const k=(S.lvl||0)+':'+extra+':'+ALL.length;let o=S.ord[name];if(!o||o.k!==k){let ix=ALL.map((x,i)=>i).filter(i=>pred(ALL[i]));if(!ix.length)ix=ALL.map((x,i)=>i);o=S.ord[name]={k,o:shuffle(ix),p:0}}return o};
+ const take=(o,ALL,n)=>{const L=o.o.length;if(!n||n>=L)return o.o.map(i=>ALL[i]);if(!(o.p<L))o.p=0;const r=[];for(let j=0;j<n;j++)r.push(ALL[o.o[(o.p+j)%L]]);return r};
+ const qs=cfg('quiz').sel;
+ fill(QUIZ,take(mk('quiz',QUIZ_ALL,d=>lvOk(d[4])&&(!qs.length||qs.includes(d[5])),qs.join(',')),QUIZ_ALL,cfg('quiz').n));
+ fill(REP,take(mk('rep',REP_ALL,d=>lvOk(d[4])),REP_ALL,cfg('repliques').n));
+ fill(DA,take(mk('da',DA_ALL,d=>lvOk(d[2])),DA_ALL,cfg('dessins').n));
+ fill(PRIX,take(mk('prix',PRIX_ALL,()=>true),PRIX_ALL,cfg('prix').n));
+ fill(FRED,FRED_ALL.filter(d=>lvOk(d[1])).map(d=>d[0]));
  fill(MOTS,S.lvl?MOTS_ALL[S.lvl]:[].concat(MOTS_ALL[1],MOTS_ALL[2],MOTS_ALL[3]));
 }
-function setLvl(v){S.lvl=+v||0;applyLevel();['quiz','repliques','dessins','fredonne'].forEach(k=>delete S.g[k]);if(S.g.manette)S.g.manette.fr={o:shuffle(FRED.map((_,i)=>i)),i:0,show:false};if(S.g.blindtest)S.g.blindtest.cur=null;if(S.g.paroles){S.g.paroles.cur=null;S.g.paroles.tries=0}player.pause();toast('Niveau : '+LVN[S.lvl])}
+function setLvl(v){S.lvl=+v||0;applyLevel();['blindtest','paroles','fredonne','quiz','repliques','dessins'].forEach(k=>{const o=S.g[k];if(o){const r=o.ready,m=o.mode;S.g[k]=G[k].st();S.g[k].ready=r;if(k==='blindtest'&&m==='files')S.g[k].mode=m}});if(S.g.manette)S.g.manette.fr={o:shuffle(FRED.map((_,i)=>i)),i:0,show:false};player.pause();toast('Niveau : '+LVN[S.lvl])}
 const lvPills=()=>`<div class="pills lv"><span class="kick">Niveau</span>${LVN.map((n,k)=>btn('lvl',n,'',k).replace('<button',`<button aria-pressed="${(S.lvl||0)===k}"`)).join('')}</div>`;
 const press=(html,on)=>html.replace('<button',`<button aria-pressed="${!!on}"`);
 const picker=(lab,curName,inner)=>`<details class="pick"><summary>${lab} : ${curName}</summary>${inner}</details>`;
@@ -639,52 +644,98 @@ const vinyl=(on)=>`<svg class="vinyl${on?' spin':''}" viewBox="0 0 200 200" aria
 /* ---------- jeux ---------- */
 const G={};const SURE={};
 const btn=(act,txt,cls='',v='')=>`<button type="button" class="${cls}" data-act="${act}"${v!==''?` data-v="${esc(v)}"`:''}>${txt}</button>`;
-function shell(id,inner,ctl,pts){const g=G[id];return `<section class="band"><div class="wrap"><div class="ghead" style="--c:${g.c}"><h1>${g.name}</h1><span class="tag">${g.tag}</span><details class="rules"><summary>Règles du jeu</summary><p>${g.rules}</p></details>${g.lv?lvPills():''}</div><div class="stage">${inner}</div>${netPanel()}<div class="ctl">${ctl}<span class="sp"></span>${tmHtml}</div>${pts?awardBar(pts):''}</div></section>`}
+function shell(id,inner,ctl,pts){const g=G[id];return `<section class="band"><div class="wrap"><div class="ghead" style="--c:${g.c}"><h1>${g.name}</h1><span class="tag">${g.tag}</span>${SETUP[id]?btn('setup','⚙ Équipes et règles','ghost'):''}<details class="rules"><summary>Règles du jeu</summary><p>${g.rules}</p></details>${g.lv?lvPills():''}</div><div class="stage">${inner}</div>${netPanel()}<div class="ctl">${ctl}<span class="sp"></span>${tmHtml}</div>${pts?awardBar(pts):''}</div></section>`}
 const nav=(i,n)=>`${btn('prev','◀ Précédent','',i)}<span class="kick">${i+1} / ${n}</span>${btn('next','Suivant ▶','pri',i)}`;
+
+/* ---------- préparation de chaque jeu : équipes, niveau, thèmes, règles ---------- */
+const PTS_LV=[['lvl','Selon la difficulté : 1, 2 ou 3 pts'],['one','1 point par bonne réponse']];
+const SETUP={
+ blindtest:{nl:'Nombre de morceaux',n:[10,20,30,50],tm:[20,30,45],selL:'Manches et playlists',sel:()=>BT.map((r,k)=>[k,r.n+(r.pl?'':' (prête)')]),pts:[['ta','Titre + artiste : 1 + 1 pt'],['t','Titre seulement : 1 pt']]},
+ paroles:{nl:'Nombre de chansons',n:[5,10,15,20],tm:[15,20,30],selL:'Chansons',sel:()=>PSRC.map(k=>[k,k==='sel'?'Sélection (14 chansons)':PLS[k].n])},
+ fredonne:{nl:'Nombre de cartes',n:[10,20,30,40],tm:[30,45,60],selL:'Paquets',sel:()=>FSRC.map(k=>[k,k==='cartes'?'Cartes prêtes':PLS[k].n])},
+ quiz:{nl:'Nombre de questions',n:[10,20,30,0],tm:[10,20,30],selL:'Thèmes',sel:()=>Object.keys(QTH).map(k=>[k,QTH[k]+' ('+QUIZ_ALL.filter(d=>d[5]===k&&lvOk(d[4])).length+')']),pts:PTS_LV},
+ dessins:{nl:'Nombre de dessins animés',n:[5,10,15,0],tm:[20,30,45],pts:[['deg','3, 2 ou 1 pt selon l’indice'],['one','1 point']]},
+ prix:{nl:'Nombre de prix',n:[5,10],tm:[20,30,45]},
+ repliques:{nl:'Nombre de répliques',n:[10,20,0],tm:[10,20,30],pts:PTS_LV},
+ mime:{nl:'Nombre de cartes',n:[20,30,40,50],tm:[20,30,45,60]}
+};
+const CFGD={blindtest:{n:20,tm:30,sel:[4,5],pts:'ta'},paroles:{n:10,tm:20,sel:['sel']},fredonne:{n:20,tm:45,sel:['cartes']},quiz:{n:20,tm:20,sel:[],pts:'lvl'},dessins:{n:10,tm:30,pts:'deg'},prix:{n:10,tm:30},repliques:{n:20,tm:20,pts:'lvl'},mime:{n:30,tm:30}};
+function cfg(id){S.cfg=S.cfg||{};const d=CFGD[id]||{};const c=S.cfg[id]||(S.cfg[id]=JSON.parse(JSON.stringify(d)));for(const k in d)if(c[k]===undefined)c[k]=JSON.parse(JSON.stringify(d[k]));return c}
+const tmBtn=id=>btn('timer','Chrono '+cfg(id).tm+' s','',cfg(id).tm);
+const vsLine=()=>S.teams.map(t=>`<b style="--c:${COL[t.c%COL.length]}">${esc(t.n)}</b>`).join('<i>vs</i>');
+function setupView(id){const g=G[id],D=SETUP[id],c=cfg(id);
+ const opt=(act,list,curV,fmt)=>`<div class="pills">${list.map(v=>press(btn(act,fmt(v),'',v),curV===v)).join('')}</div>`;
+ const players=NET.peer&&Object.keys(NET.pl).length;
+ const teams=`<div class="teams">${S.teams.map((t,i)=>`<div class="team" style="--c:${COL[t.c%COL.length]}"><button type="button" class="dot" data-act="color" data-v="${i}" aria-label="Changer la couleur"></button><input data-team="${i}" value="${esc(t.n)}" aria-label="Nom de l’équipe ${i+1}" maxlength="28">${S.teams.length>2?`<button type="button" class="ghost" data-act="delteam" data-v="${i}" aria-label="Supprimer ${esc(t.n)}">✕</button>`:''}<input data-tm="${i}" value="${esc(t.m||'')}" placeholder="Joueurs (facultatif)" aria-label="Joueurs de ${esc(t.n)}" maxlength="80">${players?`<div class="tp">${teamPlayers(i).map(p=>btn('mvp',esc(p.name)+' ⇄','chip-p',p.peer)).join('')||'<span class="note">Personne pour l’instant</span>'}</div>`:''}</div>`).join('')}</div>`;
+ const selOn=v=>(c.sel||[]).some(x=>String(x)===String(v));
+ const sel=D.sel?`<div class="sec"><h2>${D.selL} <small>plusieurs choix possibles</small></h2><div class="pills">${btn('call','Tout cocher','ghost')}${btn('cnone',id==='quiz'?'Tout (aucun filtre)':'Tout décocher','ghost')}</div></div><div class="pills sel">${D.sel().map(([v,l])=>press(btn('csel',(selOn(v)?'✓ ':'')+esc(l),'',v),selOn(v))).join('')}</div>${id==='quiz'&&!c.sel.length?'<p class="note">Aucun thème coché : on mélange tout.</p>':''}`:'';
+ return `<section class="band"><div class="wrap"><div class="ghead" style="--c:${g.c}"><h1>${g.name}</h1><span class="tag">Préparation</span>${btn('start','C’est parti !','pri')}<details class="rules"><summary>Règles du jeu</summary><p>${g.rules}</p></details></div><div class="stage setup">
+<div class="sec"><h2>Les équipes</h2><div class="pills">${S.teams.length<6?btn('addteam','+ Équipe'):''}${players?btn('mixp','Mélanger les joueurs au hasard','yel'):''}</div></div>
+<p class="vs">${vsLine()}</p>${teams}${players?'<p class="note">Clique sur un joueur pour le changer d’équipe. Son téléphone suit tout seul.</p>':''}
+<div class="sec"><h2>Niveau</h2></div>${lvPills()}
+${sel}
+<div class="sec"><h2>Règles</h2></div>
+<div class="rule"><span class="kick">${D.nl}</span>${opt('cn',D.n,c.n,v=>v?String(v):'Tout')}</div>
+<div class="rule"><span class="kick">Chrono</span>${opt('ctm',D.tm,c.tm,v=>v+' s')}</div>
+${D.pts?`<div class="rule"><span class="kick">Points</span>${opt('cpts',D.pts.map(x=>x[0]),c.pts,v=>D.pts.find(x=>x[0]===v)[1])}</div>`:''}
+</div><div class="ctl">${btn('start','C’est parti !','pri')}${id==='blindtest'?btn('startmp3',`Jouer avec mes MP3 (${MEDIA.audio.length})`,''):''}<span class="sp"></span></div></div></section>`}
+function startGame(id){const g=G[id];applyLevel();const map={quiz:'quiz',repliques:'rep',dessins:'da',prix:'prix'};const o=map[id]&&S.ord&&S.ord[map[id]];
+ if(o){if(o.started)o.p=(o.p+(o.n_||0))%Math.max(1,o.o.length);o.started=1;o.n_=cfg(id).n}
+ applyLevel();S.g[id]=g.st();S.g[id].ready=true;if(id==='mime')S.g.mime.size=cfg('mime').n;player.pause();stopTimer();NET.lock=null}
+function setupAct(name,v){const c=cfg(cur),D=SETUP[cur];
+ if(name==='start'){const s=c.sel;if(D.sel&&cur!=='quiz'&&(!s||!s.length)){toast('Coche au moins un choix');return true}startGame(cur);toast(vsLine().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());return true}
+ if(name==='startmp3'){startGame('blindtest');S.g.blindtest.mode='files';return true}
+ if(name==='setup'){gs(cur,G[cur].st).ready=false;player.pause();stopTimer();return true}
+ if(name==='csel'){const val=D.sel().map(x=>x[0]).find(x=>String(x)===v);const i=c.sel.findIndex(x=>String(x)===v);if(i>=0)c.sel.splice(i,1);else c.sel.push(val);applyLevel();return true}
+ if(name==='call'){c.sel=D.sel().map(x=>x[0]);applyLevel();return true}
+ if(name==='cnone'){c.sel=[];applyLevel();return true}
+ if(name==='cn'){c.n=+v;applyLevel();return true}
+ if(name==='ctm'){c.tm=+v;return true}
+ if(name==='cpts'){c.pts=v;return true}
+ return false}
 
 /* Blindtest */
 G.blindtest={name:'Blindtest',tag:'années 90 et 2000',c:'#ff3d8b',icon:'note',lv:1,desc:'Manches prêtes ou sans fin : hits 90 et 2000, génériques de séries, d’émissions et de dessins animés, films, Disney.',
- rules:'On lance l’extrait (le son seulement, le titre reste caché). La première équipe qui crie (ou buzze sur son téléphone) donne sa réponse. 1 point pour le titre, 1 point pour l’artiste (pour les génériques, seul le titre compte). Mauvaise réponse : la main passe aux autres. Personne au bout de 30 secondes ? On révèle et on passe au suivant. Les manches « sans fin » tirent des morceaux au hasard dans une playlist : en Facile, que des gros tubes ; en Difficile, les morceaux les moins connus.',
- st:()=>({r:0,i:0,rev:false,mode:'list',f:0,cur:null,n:1}),
- item(st){const R=BT[st.r];if(R.pl)return st.cur;const it=R.items[st.i];return it&&{t:it[0],a:it[1],id:it[2]}},
- view(st){
-  if(!BT[st.r])st.r=0;
-  const pill=(r,k)=>press(btn('round',esc(r.n),'',k),st.mode==='list'&&st.r===k);
-  const curN=st.mode==='files'?'Mes MP3':esc((BT[st.r]||BT[0]).n);const tabs=picker('Manche',curN,`<div class="pills"><span class="kick">Manches prêtes</span>${BT.map((r,k)=>r.pl?'':pill(r,k)).join('')}${press(btn('mode',`Mes MP3 (${MEDIA.audio.length})`,'','files'),st.mode==='files')}</div><div class="pills"><span class="kick">Sans fin, au hasard</span>${BT.map((r,k)=>r.pl?pill(r,k):'').join('')}</div>`);
+ rules:'On lance l’extrait (le son seulement, le titre reste caché). La première équipe qui crie (ou buzze sur son téléphone) donne sa réponse. Selon la règle choisie : 1 point pour le titre et 1 point pour l’artiste, ou le titre seulement (pour les génériques, seul le titre compte). Mauvaise réponse : la main passe aux autres. Personne à la fin du chrono ? On révèle et on passe au suivant. Avant la partie, coche une ou plusieurs manches : les morceaux sont tirés au hasard dedans. En Facile, que des gros tubes ; en Difficile, les morceaux les moins connus.',
+ st:()=>({mode:'list',f:0,rev:false,h:[],p:-1}),
+ cur(st){return (st.h||[])[st.p]||null},
+ sel(){const c=cfg('blindtest');return (c.sel.length?c.sel:[0]).filter(k=>BT[k])},
+ draw(st){const used=new Set((st.h||[]).map(x=>x.id));let ks=this.sel().filter(k=>!BT[k].pl||(PL[BT[k].pl]&&PL[BT[k].pl].length));
+  while(ks.length){const k=ks[Math.random()*ks.length|0],R=BT[k];
+   if(R.pl){const x=plDraw(R.pl);if(x)return{...x,rn:k,g:R.g}}
+   else{const c=R.items.filter(it=>!used.has(it[2]));if(c.length){const it=c[Math.random()*c.length|0];return{t:it[0],a:it[1],id:it[2],rn:k,g:R.g}}}
+   ks=ks.filter(x=>x!==k)}
+  return null},
+ view(st){const c=cfg('blindtest');
   if(st.mode==='files'){
    const A=MEDIA.audio;
-   if(!A.length)return shell('blindtest',tabs+drop('audio','Ajoute tes propres extraits')+`<p class="note">Astuce : nomme tes fichiers « Artiste - Titre.mp3 ». Le nom du fichier sert de réponse et reste caché jusqu’à la révélation.</p>`,'',[1,2]);
+   if(!A.length)return shell('blindtest',drop('audio','Ajoute tes propres extraits')+`<p class="note">Astuce : nomme tes fichiers « Artiste - Titre.mp3 ». Le nom du fichier sert de réponse et reste caché jusqu’à la révélation.</p>`,'',[1,2]);
    const f=Math.min(st.f,A.length-1),m=A[f];
-   return shell('blindtest',tabs+`<div class="row">${vinyl(!player.paused)}<div><p class="kick">Extrait ${f+1} sur ${A.length}</p><p class="big ${st.rev?'':'hid'}">${st.rev?esc(clean(m.name)):'Titre caché'}</p></div></div>`,
-    `${btn('fprev','◀','',f)}${btn('play',player.paused?'▶ Lancer l’extrait':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler')}${btn('fnext','Suivant ▶','pri',f)}${btn('timer','Chrono 30 s','','30')}${btn('shuf','Mélanger')}<label class="btn">+ Ajouter<input type="file" accept="audio/*" multiple data-k="audio" hidden></label>${btn('clear','Tout retirer','ghost','audio')}`,[1,2]);
+   return shell('blindtest',`<div class="row">${vinyl(!player.paused)}<div><p class="kick">Extrait ${f+1} sur ${A.length}</p><p class="big ${st.rev?'':'hid'}">${st.rev?esc(clean(m.name)):'Titre caché'}</p></div></div>`,
+    `${btn('fprev','◀','',f)}${btn('play',player.paused?'▶ Lancer l’extrait':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler')}${btn('fnext','Suivant ▶','pri',f)}${tmBtn('blindtest')}${btn('shuf','Mélanger')}<label class="btn">+ Ajouter<input type="file" accept="audio/*" multiple data-k="audio" hidden></label>${btn('clear','Tout retirer','ghost','audio')}`,[1,2]);
   }
-  const R=BT[st.r];
-  if(R.pl){
-   if(!PL[R.pl]||!PL[R.pl].length){plLoad(R.pl);return shell('blindtest',plWait(R.pl,tabs),'',[1,2])}
-   if(!st.cur||st.cur.k!==R.pl){st.cur=plDraw(R.pl);st.n=1;st.rev=false;save()}
-  }
-  const it=this.item(st);if(!it)return shell('blindtest',tabs+'<p class="mid">Rien à jouer ici.</p>','',[1,2]);
-  const q=R.g?`générique ${it.t}`:`${it.a} ${it.t}`;preview(q,it.id);if(!R.pl){const nx=R.items[st.i+1];if(nx)preview('',nx[2])}
-  const showA=!(R.pl&&(R.g||genArt(it.a)));
-  const where=R.pl?`${esc(R.n)} · morceau ${st.n||1}${it.l?' · '+LVN[it.l]:''}`:`${esc(R.n)} · morceau ${st.i+1} sur ${R.items.length}`;
-  return shell('blindtest',tabs+`<div class="row">${vinyl(!player.paused)}<div><p class="kick">${where}</p>${st.rev?`<p class="big">${esc(it.t)}</p>${showA?`<p class="mid">${esc(it.a)}</p>`:''}`:`<p class="big hid">Titre caché</p>${showA?'<p class="mid hid">Artiste</p>':''}`}<p class="note" id="pv">${noPrev(it.id)?LOCALMSG:''}</p></div></div>`,
-   `${R.pl?btn('next','Morceau suivant ▶','pri'):nav(st.i,R.items.length)}${btn('play',player.paused?'▶ Lancer l’extrait':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler la réponse')}${btn('timer','Chrono 30 s','','30')}`,[1,2]);
+  if(!st.h)st.h=[];
+  if(st.p<0){const wait=this.sel().map(k=>BT[k].pl).filter(k=>k&&!PL[k]);if(wait.length){wait.forEach(plLoad);return shell('blindtest','<p class="mid">Chargement des playlists…</p>','',[1,2])}
+   const x=this.draw(st);if(!x)return shell('blindtest',`<p class="mid">Rien à jouer avec ces manches.</p><p class="note">${LOCALMSG}</p>`,'',[1,2]);st.h.push(x);st.p=0;save()}
+  const it=this.cur(st),R=BT[it.rn]||{n:''};
+  const q=it.g?`générique ${it.t}`:`${it.a} ${it.t}`;preview(q,it.id);
+  const showA=!(R.pl&&(it.g||genArt(it.a)));
+  const last=st.p+1>=c.n;
+  return shell('blindtest',`<div class="row">${vinyl(!player.paused)}<div><p class="kick">${esc(R.n)} · morceau ${st.p+1} sur ${c.n}${it.l?' · '+LVN[it.l]:''}</p>${st.rev?`<p class="big">${esc(it.t)}</p>${showA?`<p class="mid">${esc(it.a)}</p>`:''}`:`<p class="big hid">Titre caché</p>${showA?'<p class="mid hid">Artiste</p>':''}`}<p class="note" id="pv">${noPrev(it.id)?LOCALMSG:''}</p></div></div>`,
+   `${st.p>0?btn('prev','◀ Précédent'):''}${btn('next',last?'Terminer ▶':'Morceau suivant ▶','pri')}${btn('play',player.paused?'▶ Lancer l’extrait':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler la réponse')}${tmBtn('blindtest')}`,c.pts==='t'?[1]:[1,2]);
  },
  act:{
-  round(st,v){st.mode='list';st.r=+v;st.i=0;st.rev=false;st.cur=null;player.pause()},
-  mode(st){st.mode='files';st.rev=false;player.pause()},
-  next(st){if(st.mode==='files')return this.fnext(st);const R=BT[st.r];player.pause();st.rev=false;
-   if(R.pl){if(PL[R.pl]&&PL[R.pl].length){st.cur=plDraw(R.pl);st.n=(st.n||1)+1}return}
-   const n=R.items.length;if(st.i<n-1)st.i++;else if(st.r<BT.length-1&&!BT[st.r+1].pl){st.r++;st.i=0;toast('Nouvelle manche : '+BT[st.r].n)}else fin()},
-  prev(st){if(st.mode==='files')return this.fprev(st);const R=BT[st.r];if(R.pl)return;if(st.i>0){st.i--;st.rev=false;player.pause()}else if(st.r>0&&!BT[st.r-1].pl){st.r--;st.i=BT[st.r].items.length-1;st.rev=false;player.pause()}},
+  next(st){if(st.mode==='files')return this.fnext(st);player.pause();st.rev=false;
+   if(st.p<st.h.length-1){st.p++;return}if(st.p+1>=cfg('blindtest').n)return fin();const x=G.blindtest.draw(st);if(!x){toast('Plus de morceaux dans ces manches');return fin()}st.h.push(x);st.p++},
+  prev(st){if(st.mode==='files')return this.fprev(st);if(st.p>0){st.p--;st.rev=false;player.pause()}},
   fnext(st){if(st.f<MEDIA.audio.length-1){st.f++;st.rev=false;player.pause()}},
   fprev(st){if(st.f>0){st.f--;st.rev=false;player.pause()}},
   rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding()}},
   async play(st,v){
    if(!player.paused){player.pause();return}
    if(st.mode==='files'){const m=MEDIA.audio[Math.min(st.f,MEDIA.audio.length-1)];if(!m)return;if(player.src!==m.url)player.src=m.url;player.play().catch(()=>toast('Lecture refusée par le navigateur'));return}
-   const R=BT[st.r],it=G.blindtest.item(st);if(!it)return;
-   if(await playClip(R.g?`générique ${it.t}`:`${it.a} ${it.t}`,it.id))timer(30);
+   const it=G.blindtest.cur(st);if(!it)return;
+   if(await playClip(it.g?`générique ${it.t}`:`${it.a} ${it.t}`,it.id))timer(cfg('blindtest').tm);
   },
   shuf(){MEDIA.audio=shuffle(MEDIA.audio)},
   clear(st,v){if(!SURE[v]){SURE[v]=1;toast('Clique encore pour confirmer');setTimeout(()=>SURE[v]=0,3000);return 'keep'}SURE[v]=0;player.pause();clearFiles(v);st.f=0}
@@ -698,23 +749,26 @@ function autoPick(L,rand){const ls=lines(L.full).filter(x=>!/^[\[(].*[\])]$/.tes
  if(rand)k=2+Math.floor(Math.random()*Math.max(1,ls.length-4));
  else{const c={};ls.forEach(x=>{const n=nz(x);c[n]=(c[n]||0)+1});let best=null;ls.forEach((x,i)=>{const n=nz(x);if(i>=2&&c[n]>=2&&(!best||c[n]>c[nz(ls[best])]))best=i});k=best??Math.max(2,Math.floor(ls.length/3))}
  L.full=ls.join('\n');L.pick=k;L.a=ls.slice(k-2,k).join('\n');L.b=ls.slice(k,k+2).join('\n')}
-function song(st){if(!st.src||st.src==='sel'){const p=PAR[st.i]||PAR[0];return{t:p[0],a:p[1],id:p[2]}}return st.cur||null}
+const song=st=>st&&st.h?st.h[st.p]||null:null;
 const lyr=id=>(S.lyr||(S.lyr={}))[id]||(S.lyr[id]={a:'',b:'',cut:15});
+function parDraw(st){const c=cfg('paroles'),used=new Set((st.h||[]).map(x=>x.id).concat(st.bad||[]));let ks=(c.sel.length?c.sel:['sel']).filter(k=>k==='sel'||(PL[k]&&PL[k].length));
+ while(ks.length){const k=ks[Math.random()*ks.length|0];
+  if(k==='sel'){const cand=PAR.filter(p=>!used.has(p[2]));if(cand.length){const p=cand[Math.random()*cand.length|0];return{t:p[0],a:p[1],id:p[2]}}}
+  else for(let j=0;j<5;j++){const x=plDraw(k);if(x&&!used.has(x.id))return x}
+  ks=ks.filter(x=>x!==k)}
+ return null}
 async function fetchLyrics(p){if(LYQ[p.id])return;LYQ[p.id]=1;const L=lyr(p.id);
  const art=p.a.split(/ et | feat\.? | & |, /i)[0],t=p.t.replace(/’/g,"'"),tries=['track_name='+encodeURIComponent(t)+'&artist_name='+encodeURIComponent(art),'q='+encodeURIComponent(t+' '+art)];
  for(const q of tries){try{const r=await fetch('https://lrclib.net/api/search?'+q);if(!r.ok)continue;const j=await r.json();const h=Array.isArray(j)&&j.find(x=>x&&typeof x.plainLyrics==='string'&&x.plainLyrics.trim());if(h){if(!L.a&&!L.b){L.full=h.plainLyrics;autoPick(L,false);save();if(cur==='paroles')render()}return}}catch(e){}}
  LYQ[p.id]=2;
- const st=S.g.paroles;if(cur==='paroles'&&st&&st.src&&st.src!=='sel'&&st.cur&&st.cur.id===p.id&&(st.tries||0)<6){st.tries=(st.tries||0)+1;st.cur=plDraw(st.src);save()}
+ const st=S.g.paroles,s=song(st);if(cur==='paroles'&&s&&s.id===p.id&&s.k&&(st.tries||0)<6){st.tries=(st.tries||0)+1;(st.bad||(st.bad=[])).push(p.id);const x=parDraw(st);if(x){st.h[st.p]=x;save()}}
  if(cur==='paroles')render()}
 G.paroles={name:'Paroles manquantes',tag:'à toi de chanter',c:'#ffd23f',icon:'mic',lv:1,desc:'La musique s’arrête, ton équipe chante la suite. Sélection ou chansons tirées au hasard.',
- rules:'Les paroles se chargent toutes seules (le refrain est choisi automatiquement, « Autre passage » en tire un autre). L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Les sources « au hasard » tirent des chansons dans une playlist, selon le niveau choisi (Facile : les plus gros tubes). Si une chanson n’a pas de paroles, « Préparer » permet de les coller à la main.',
- st:()=>({i:0,team:0,rev:false,edit:false,src:'sel',cur:null,n:1,tries:0}),
- view(st){
-  const tabs=picker('Chansons',(st.src||'sel')==='sel'?'Sélection':esc(PLS[st.src].n)+' (hasard)',`<div class="pills">${PSRC.map(k=>press(btn('psrc',k==='sel'?'Sélection':esc(PLS[k].n)+' (hasard)','',k),(st.src||'sel')===k)).join('')}</div>`);
-  const rnd=st.src&&st.src!=='sel';
-  if(rnd){if(!PL[st.src]||!PL[st.src].length){plLoad(st.src);return shell('paroles',plWait(st.src,tabs),'',[1,2])}if(!st.cur||st.cur.k!==st.src){st.cur=plDraw(st.src);st.tries=0;save()}}
-  const p=song(st);if(!p)return shell('paroles',tabs+'<p class="mid">Rien ici.</p>','',[1,2]);
-  const t=S.teams[st.team%S.teams.length],q=`${p.a} ${p.t}`,L=lyr(p.id);if(!L.a&&!L.b)fetchLyrics(p);preview(q,p.id);if(!rnd&&PAR[st.i+1])preview('',PAR[st.i+1][2]);
+ rules:'Les paroles se chargent toutes seules (le refrain est choisi automatiquement, « Autre passage » en tire un autre). L’extrait se lance et s’arrête tout seul au moment de la coupe. Le début des paroles s’affiche, la suite est cachée : l’équipe dont c’est le tour la chante. On révèle et on écoute la suite pour vérifier. Phrase exacte : 2 points. À peu près juste : 1 point. Si c’est raté, les autres peuvent voler le point. Avant la partie, coche une ou plusieurs sources : la sélection et des playlists où les chansons sont tirées au hasard selon le niveau. Si une chanson n’a pas de paroles, « Préparer » permet de les coller à la main.',
+ st:()=>({h:[],p:-1,rev:false,edit:false,tries:0,bad:[]}),
+ view(st){const c=cfg('paroles');if(!st.h)st.h=[];
+  if(st.p<0){const wait=(c.sel||[]).filter(k=>k!=='sel'&&!PL[k]);if(wait.length){wait.forEach(plLoad);return shell('paroles','<p class="mid">Chargement des playlists…</p>','',[1,2])}const x=parDraw(st);if(!x)return shell('paroles',`<p class="mid">Rien à jouer avec ces choix.</p><p class="note">${LOCALMSG}</p>`,'',[1,2]);st.h.push(x);st.p=0;save()}
+  const p=song(st),t=S.teams[st.p%S.teams.length],q=`${p.a} ${p.t}`,L=lyr(p.id);if(!L.a&&!L.b)fetchLyrics(p);preview(q,p.id);
   if(st.edit)return shell('paroles',`<p class="kick">Préparation · ${esc(p.t)} · ${esc(p.a)}</p>
 <p class="note">À faire avant la soirée, pas devant les invités. Lance l’extrait et clique « Couper ici » juste avant la phrase à deviner. Colle ensuite les paroles entendues avant la coupe, puis celles à deviner.</p>
 <div class="row"><div><p class="mid">Lecture : <span id="ptime">0.0 s</span></p><p>Coupe réglée à <b>${L.cut.toFixed(1)} s</b></p></div></div>
@@ -723,15 +777,15 @@ ${lines(L.full).length?`<div class="lines">${lines(L.full).map((l,k)=>btn('pick'
 <label for="ly-a" class="kick">Début des paroles (affiché)</label><textarea id="ly-a" data-ly="a" rows="3">${esc(L.a)}</textarea>
 <label for="ly-b" class="kick">Paroles à deviner (cachées)</label><textarea id="ly-b" data-ly="b" rows="3">${esc(L.b)}</textarea>`,
    `${btn('pplay',player.paused?'▶ Écouter l’extrait':'❚❚ Pause','yel')}${btn('setcut','✂ Couper ici','pri')}${btn('test','Tester la coupe')}<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(q+' paroles')}" target="_blank" rel="noopener">Chercher les paroles</a>${btn('edit','Terminé','')}`);
-  const hasL=L.a||L.b,miss=LYQ[p.id]===2;
-  return shell('paroles',tabs+`<p class="kick">À vous : <b style="background:${COL[t.c%COL.length]};color:#111;padding:0 .4em;border-radius:8px">${esc(t.n)}</b> · ${rnd?`chanson ${st.n||1}${p.l?' · '+LVN[p.l]:''}`:`chanson ${st.i+1} sur ${PAR.length}`}</p><p class="big">${esc(p.t)}</p><p class="mid">${esc(p.a)}</p>
-${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p><p class="mid ${st.rev?'ans':'hid'}">${st.rev?esc(L.b).replace(/\n/g,'<br>')+' »':'La suite est cachée'}</p></div>`:`<p class="note">${miss?(rnd?'Pas de paroles trouvées pour celle-ci : passe à la suivante.':'Paroles introuvables automatiquement pour cette chanson : clique « Préparer » pour les coller.'):'Chargement des paroles…'}</p>`}
+  const hasL=L.a||L.b,miss=LYQ[p.id]===2,last=st.p+1>=c.n;
+  return shell('paroles',`<p class="kick">À vous : <b style="background:${COL[t.c%COL.length]};color:#111;padding:0 .4em;border-radius:8px">${esc(t.n)}</b> · chanson ${st.p+1} sur ${c.n}${p.l?' · '+LVN[p.l]:''}</p><p class="big">${esc(p.t)}</p><p class="mid">${esc(p.a)}</p>
+${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p><p class="mid ${st.rev?'ans':'hid'}">${st.rev?esc(L.b).replace(/\n/g,'<br>')+' »':'La suite est cachée'}</p></div>`:`<p class="note">${miss?'Pas de paroles trouvées pour celle-ci : passe à la suivante, ou clique « Préparer » pour les coller.':'Chargement des paroles…'}</p>`}
 <p class="note">${noPrev(p.id)?LOCALMSG:''}</p>`,
-   `${rnd?btn('next','Chanson suivante ▶','pri'):nav(st.i,PAR.length)}${btn('play',player.paused?'▶ Jouer jusqu’à la coupe':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler et écouter la suite','')}${hasL?btn('repick','Autre passage','ghost'):''}${btn('edit','✎ Préparer','ghost')}`,[1,2])},
- act:{psrc(st,v){player.pause();cutAt=null;st.src=v;st.cur=null;st.rev=false;st.n=1;st.tries=0},
-  next(st){player.pause();cutAt=null;st.rev=false;const rnd=st.src&&st.src!=='sel';if(rnd){if(PL[st.src]&&PL[st.src].length){st.cur=plDraw(st.src);st.tries=0;st.n=(st.n||1)+1;st.team=(st.team+1)%S.teams.length}return}if(st.i<PAR.length-1){st.i++;st.team=(st.team+1)%S.teams.length}else fin()},
-  prev(st){if(st.src&&st.src!=='sel')return;player.pause();cutAt=null;st.rev=false;if(st.i>0){st.i--;st.team=(st.team-1+S.teams.length)%S.teams.length}},
-  async play(st){if(!player.paused){player.pause();cutAt=null;return}const p=song(st);if(!p)return;const L=lyr(p.id);st.rev=false;await playClip(`${p.a} ${p.t}`,p.id,0,L.cut,()=>{render();timer(20);toast('À vous de chanter !')})},
+   `${st.p>0?btn('prev','◀ Précédent'):''}${btn('next',last?'Terminer ▶':'Chanson suivante ▶','pri')}${btn('play',player.paused?'▶ Jouer jusqu’à la coupe':'❚❚ Pause','yel')}${btn('rev',st.rev?'Cacher':'Révéler et écouter la suite','')}${hasL?btn('repick','Autre passage','ghost'):''}${btn('edit','✎ Préparer','ghost')}`,[1,2])},
+ act:{
+  next(st){player.pause();cutAt=null;st.rev=false;if(st.p<st.h.length-1){st.p++;return}if(st.p+1>=cfg('paroles').n)return fin();const x=parDraw(st);if(!x){toast('Plus de chansons');return fin()}st.h.push(x);st.p++;st.tries=0},
+  prev(st){player.pause();cutAt=null;st.rev=false;if(st.p>0)st.p--},
+  async play(st){if(!player.paused){player.pause();cutAt=null;return}const p=song(st);if(!p)return;const L=lyr(p.id);st.rev=false;await playClip(`${p.a} ${p.t}`,p.id,0,L.cut,()=>{render();timer(cfg('paroles').tm);toast('À vous de chanter !')})},
   async rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding();const p=song(st);if(!p)return;await playClip(`${p.a} ${p.t}`,p.id,lyr(p.id).cut)}else player.pause()},
   edit(st){st.edit=!st.edit;player.pause();cutAt=null},
   async pplay(st){if(!player.paused){player.pause();return}const p=song(st);await playClip(`${p.a} ${p.t}`,p.id,0)},
@@ -742,30 +796,32 @@ ${hasL?`<div class="lyr"><p class="mid">« ${esc(L.a).replace(/\n/g,'<br>')}</p>
 
 /* Fredonne-le */
 const FSRC=['cartes','h90','h00','fr90','fr00','doro','ser','tv2','film90','disney'];
-const fredWord=st=>(!st.src||st.src==='cartes')?(FRED[st.o[st.i]]||FRED[0]||''):((st.deck||[])[st.i]||'');
-const fredN=st=>(!st.src||st.src==='cartes')?FRED.length:(st.deck||[]).length;
+const fredWord=st=>(st.deck||[])[st.i]||'';
+const fredN=st=>(st.deck||[]).length;
 G.fredonne={name:'Fredonne-le',tag:'sans les paroles',c:'#9be15d',icon:'hum',lv:1,desc:'Un joueur fredonne, son équipe devine. Génériques, tubes, musiques de films.',
- rules:'Le fredonneur se place face à l’écran (ou regarde son téléphone), son équipe lui tourne le dos le temps qu’il découvre la carte. Ensuite, il fredonne la mélodie, bouche fermée : pas de paroles, pas de « lalala ». 45 secondes pour trouver. Trouvé : 2 points. Raté : les autres peuvent voler pour 1 point. Les paquets « au hasard » piochent dans une playlist selon le niveau.',
- st:()=>({o:shuffle(FRED.map((_,i)=>i)),i:0,team:0,show:false,src:'cartes',deck:null}),
- view(st){
-  const tabs=picker('Paquet',(st.src||'cartes')==='cartes'?'Cartes prêtes':esc(PLS[st.src].n),`<div class="pills">${FSRC.map(k=>press(btn('fsrc',k==='cartes'?'Cartes prêtes':esc(PLS[k].n),'',k),(st.src||'cartes')===k)).join('')}</div>`);
-  if(st.src&&st.src!=='cartes'&&!st.deck){if(!PL[st.src]||!PL[st.src].length){plLoad(st.src);return shell('fredonne',plWait(st.src,tabs),'',[1,2])}
-   const g=PLS[st.src].g,seen={},d=[];for(let k=0;k<80&&d.length<40;k++){const x=plDraw(st.src);if(!x||seen[x.id])continue;seen[x.id]=1;d.push(g||genArt(x.a)?'Générique : '+x.t:x.t+' – '+x.a)}st.deck=d;st.i=0;save()}
-  const t=S.teams[st.team%S.teams.length],w=fredWord(st),n=fredN(st);
-  return shell('fredonne',tabs+`<p class="kick">À vous : <b>${esc(t.n)}</b> · carte ${st.i+1} sur ${n}</p><div class="secret">${onPhone()?`<p class="mid">La carte est sur le téléphone de ${esc(NET.cur.act.name)}</p>`:st.show?`<p class="big">${esc(w)}</p>`:`<p class="mid">Carte secrète</p><p>Seul le fredonneur regarde. Les autres, on se retourne !</p>`}</div>`,
-   `${btn('show',st.show?'Cacher la carte':'Voir la carte','')}${btn('go','Go ! 45 s','pri')}${btn('found','Trouvé ! +2','yel')}${btn('miss','Carte suivante','ghost')}`,[1,2])},
- act:{fsrc(st,v){stopTimer();st.src=v;st.deck=null;st.i=0;st.show=false;if(v==='cartes'){st.o=shuffle(FRED.map((_,i)=>i))}},show(st){st.show=!st.show},go(st){st.show=false;timer(45)},found(st){award(st.team%S.teams.length,2);this.miss(st)},miss(st){stopTimer();st.show=false;st.i=(st.i+1)%Math.max(1,fredN(st));st.team=(st.team+1)%S.teams.length},next(){},prev(){}}};
+ rules:'Le fredonneur se place face à l’écran (ou regarde son téléphone), son équipe lui tourne le dos le temps qu’il découvre la carte. Ensuite, il fredonne la mélodie, bouche fermée : pas de paroles, pas de « lalala ». Trouvé avant la fin du chrono : 2 points. Raté : les autres peuvent voler pour 1 point. Avant la partie, coche un ou plusieurs paquets : cartes prêtes et playlists (le niveau choisit des tubes plus ou moins connus).',
+ st:()=>({deck:null,i:0,show:false}),
+ view(st){const c=cfg('fredonne');
+  if(!st.deck){const packs=c.sel.length?c.sel:['cartes'],wait=packs.filter(k=>k!=='cartes'&&!PL[k]);if(wait.length){wait.forEach(plLoad);return shell('fredonne','<p class="mid">Chargement des paquets…</p>','',[1,2])}
+   const q=Math.ceil(c.n/packs.length),d=[];
+   packs.forEach(k=>{if(k==='cartes'){d.push(...shuffle(FRED).slice(0,q));return}const seen={};let got=0;for(let j=0;j<q*3&&got<q;j++){const x=plDraw(k);if(!x||seen[x.id])continue;seen[x.id]=1;got++;d.push(PLS[k].g||genArt(x.a)?'Générique : '+x.t:x.t+' – '+x.a)}});
+   st.deck=shuffle(d).slice(0,c.n);st.i=0;save()}
+  if(!st.deck.length)return shell('fredonne',`<p class="mid">Paquet vide.</p><p class="note">${LOCALMSG}</p>`,'',[1,2]);
+  const t=S.teams[st.i%S.teams.length],w=fredWord(st),n=fredN(st);
+  return shell('fredonne',`<p class="kick">À vous : <b>${esc(t.n)}</b> · carte ${st.i+1} sur ${n}</p><div class="secret">${onPhone()?`<p class="mid">La carte est sur le téléphone de ${esc(NET.cur.act.name)}</p>`:st.show?`<p class="big">${esc(w)}</p>`:`<p class="mid">Carte secrète</p><p>Seul le fredonneur regarde. Les autres, on se retourne !</p>`}</div>`,
+   `${btn('show',st.show?'Cacher la carte':'Voir la carte','')}${btn('go','Go ! '+c.tm+' s','pri')}${btn('found','Trouvé ! +2','yel')}${btn('miss',st.i+1>=n?'Terminer':'Carte suivante','ghost')}`,[1,2])},
+ act:{show(st){st.show=!st.show},go(st){st.show=false;timer(cfg('fredonne').tm)},found(st){award(st.i%S.teams.length,2);this.miss(st)},miss(st){stopTimer();st.show=false;if(st.i+1>=fredN(st))return fin();st.i++},next(st){this.miss(st)},prev(){}}};
 
 /* Quiz & répliques */
-function choiceView(id,D,st,lab,top=''){if(st.i>=D.length)st.i=0;const d=D[st.i];if(!d)return shell(id,top+'<p class="mid">Aucune question ici.</p>','');const p=d[4]||1;return shell(id,top+`<span class="pts">${LVN[p]} · ${p} pt${p>1?'s':''}</span><p class="kick">${lab} ${st.i+1} sur ${D.length}${d[5]?' · '+QTH[d[5]]:''}</p><p class="mid">${esc(d[0])}</p><div class="choices">${d[1].map((c,k)=>`<div class="choice ${st.rev?(k===d[2]?'ok':'no'):''}" style="--c:${COL[k]}"><i>${L[k]}</i>${esc(c)}</div>`).join('')}</div>${st.rev?`<p class="ok-msg">${esc(d[3])}</p>`:''}`,
- `${nav(st.i,D.length)}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${btn('timer','Chrono 20 s','','20')}`,[p])}
-const fin=()=>{location.hash='classement';setTimeout(()=>toast('Fin du jeu ! Place au classement'),50)};
+function choiceView(id,D,st,lab,top=''){if(st.i>=D.length)st.i=0;const d=D[st.i];if(!d)return shell(id,top+'<p class="mid">Aucune question ici.</p>','');const lv=d[4]||1,p=cfg(id).pts==='one'?1:lv;return shell(id,top+`<span class="pts">${LVN[lv]} · ${p} pt${p>1?'s':''}</span><p class="kick">${lab} ${st.i+1} sur ${D.length}${d[5]?' · '+QTH[d[5]]:''}</p><p class="mid">${esc(d[0])}</p><div class="choices">${d[1].map((c,k)=>`<div class="choice ${st.rev?(k===d[2]?'ok':'no'):''}" style="--c:${COL[k]}"><i>${L[k]}</i>${esc(c)}</div>`).join('')}</div>${st.rev?`<p class="ok-msg">${esc(d[3])}</p>`:''}`,
+ `${nav(st.i,D.length)}${btn('rev',st.rev?'Cacher':'Révéler la réponse','yel')}${tmBtn(id)}`,[p])}
+const fin=()=>{const g0=S.g[cur];if(g0&&SETUP[cur]){g0.ready=false;save()}location.hash='classement';setTimeout(()=>toast('Fin du jeu ! Place au classement'),50)};
 const choiceAct=D=>({next(st){if(st.i<D.length-1){st.i++;st.rev=false}else fin()},prev(st){if(st.i>0){st.i--;st.rev=false}},rev(st){st.rev=!st.rev;if(st.rev){stopTimer();ding()}}});
 G.quiz={name:'Quiz night',tag:'90 et 2000, par thèmes',c:'#3d7bff',icon:'q',lv:1,desc:`${QUIZ_ALL.length} questions en 8 thèmes : séries cultes, émissions, ciné, musique, jeux vidéo, sport…`,
- rules:'Comme dans les quiz nights : on choisit un thème par manche (ou « Tout » pour mélanger), et le niveau. Une question, quatre réponses. Chaque équipe se met d’accord et annonce sa lettre en même temps (ou répond sur son téléphone). Une question Facile vaut 1 point, Moyenne 2 points, Difficile 3 points. Astuce : une manche de 10 questions par thème, puis on change.',
+ rules:'Comme dans les quiz nights : avant chaque manche, on coche un ou plusieurs thèmes (ou aucun pour tout mélanger), le niveau et le nombre de questions. Une question, quatre réponses. Chaque équipe se met d’accord et annonce sa lettre en même temps (ou répond sur son téléphone). Selon la règle choisie, une question Facile vaut 1 point, Moyenne 2 points, Difficile 3 points (ou 1 point pour tout le monde). Astuce : une manche de 10 questions par thème, puis on change.',
  st:()=>({i:0,rev:false}),
- view:st=>choiceView('quiz',QUIZ,st,'Question',`<div class="pills"><span class="kick">Thème</span>${press(btn('qth','Tout','',''),!S.qth)}${Object.keys(QTH).map(k=>press(btn('qth',QTH[k]+' ('+QUIZ_ALL.filter(d=>d[5]===k&&lvOk(d[4])).length+')','',k),S.qth===k)).join('')}</div>`),
- act:{...choiceAct(QUIZ),qth(st,v){S.qth=v||'';applyLevel();st.i=0;st.rev=false;toast('Thème : '+(QTH[v]||'Tout'))}}};
+ view:st=>choiceView('quiz',QUIZ,st,'Question'),
+ act:choiceAct(QUIZ)};
 G.repliques={name:'Qui a dit ça ?',tag:'répliques cultes',c:'#c084fc',icon:'bub',lv:1,desc:'Films et séries cultes, à reconnaître à la réplique.',
  rules:'Une réplique culte, quatre propositions. Bonus de style : l’équipe qui la rejoue avec le bon accent gagne le respect de tous (mais pas de point en plus). Une réplique Facile vaut 1 point, Moyenne 2, Difficile 3.',
  st:()=>({i:0,rev:false}),view:st=>choiceView('repliques',REP,st,'Réplique'),act:choiceAct(REP)};
@@ -781,11 +837,11 @@ G.dessins={name:'Devine le dessin animé',tag:'3 indices',c:'#ff8a1f',icon:'eye'
    const f=Math.min(st.f,A.length-1),m=A[f],k=st.rev?4:st.k,blur=[0,26,12,4,0][k],sc=[1,3.2,2.2,1.4,1][k],pts=Math.max(1,4-k);
    const ox=20+(f*37)%60,oy=25+(f*53)%50;
    return shell('dessins',tabs+(st.rev?'':`<span class="pts">${pts} pt${pts>1?'s':''}</span>`)+`<div class="imgbox"><img src="${esc(m.url)}" alt="Image mystère" style="filter:blur(${blur}px);transform:scale(${sc});transform-origin:${ox}% ${oy}%"></div>${st.rev?`<p class="big">${esc(clean(m.name))}</p>`:`<p class="kick">Image ${f+1} sur ${A.length}</p>`}`,
-    `${btn('prev','◀')}${btn('more','Moins flou','yel')}${btn('rev','Révéler')}${btn('next','Suivant ▶','pri')}${btn('timer','Chrono 30 s','','30')}<label class="btn">+ Ajouter<input type="file" accept="image/*" multiple data-k="image" hidden></label>${btn('clear','Tout retirer','ghost','image')}`,[1,2,3]);
+    `${btn('prev','◀')}${btn('more','Moins flou','yel')}${btn('rev','Révéler')}${btn('next','Suivant ▶','pri')}${tmBtn('dessins')}<label class="btn">+ Ajouter<input type="file" accept="image/*" multiple data-k="image" hidden></label>${btn('clear','Tout retirer','ghost','image')}`,[1,2,3]);
   }
-  if(st.i>=DA.length)st.i=0;const d=DA[st.i],pts=4-st.k;if(!d)return shell('dessins',tabs+'<p class="mid">Rien ici.</p>','');
+  if(st.i>=DA.length)st.i=0;const one=cfg('dessins').pts==='one',d=DA[st.i],pts=one?1:4-st.k;if(!d)return shell('dessins',tabs+'<p class="mid">Rien ici.</p>','');
   return shell('dessins',tabs+(st.rev?'':`<span class="pts">${pts} pt${pts>1?'s':''}</span>`)+`<p class="kick">Dessin animé ${st.i+1} sur ${DA.length}</p><div class="clues">${d[1].map((c,k)=>`<div class="clue ${k<st.k?'on':''}">${k<st.k?esc(c):'Indice '+(k+1)}</div>`).join('')}</div>${st.rev?`<p class="big">${esc(d[0])}</p>`:''}`,
-   `${nav(st.i,DA.length)}${btn('more','Indice suivant','yel')}${btn('rev',st.rev?'Cacher':'Révéler')}${btn('timer','Chrono 30 s','','30')}`,[1,2,3]);
+   `${nav(st.i,DA.length)}${btn('more','Indice suivant','yel')}${btn('rev',st.rev?'Cacher':'Révéler')}${tmBtn('dessins')}`,one?[1]:[1,2,3]);
  },
  act:{mode(st,v){st.mode=v;st.k=1;st.rev=false},
   more(st){if(st.mode==='files'){if(st.k<3)st.k++;else st.rev=true}else{if(st.k<3)st.k++;else st.rev=true}},
@@ -799,7 +855,7 @@ G.prix={name:'Le Juste Prix rétro',tag:'francs et euros',c:'#ffd23f',icon:'tag'
  rules:'Chaque équipe écrit son estimation sur un papier, puis tout le monde la montre en même temps. Le prix exact rapporte 3 points. Sinon, l’équipe la plus proche prend 2 points. Pour les prix de 2002, en euros, l’équivalent en francs s’affiche aussi.',
  st:()=>({i:0,rev:false}),
  view(st){const p=PRIX[st.i];return shell('prix',`<p class="kick">Prix ${st.i+1} sur ${PRIX.length} · ${esc(p[1])} · réponse en ${p[2].includes('€')?'euros':'francs'}</p><p class="big">${esc(p[0])}</p>${st.rev?`<p class="price">${esc(p[2])}</p><p class="mid">soit ${esc(p[3])}</p><p class="note">Source : ${esc(p[4])}. Les conversions sont arrondies (1 € = 6,55957 F).</p>`:`<p class="price hid">0 000 F</p>`}`,
-  `${nav(st.i,PRIX.length)}${btn('rev',st.rev?'Cacher':'Révéler le prix','yel')}${btn('timer','Chrono 30 s','','30')}`,[2,3])},
+  `${nav(st.i,PRIX.length)}${btn('rev',st.rev?'Cacher':'Révéler le prix','yel')}${tmBtn('prix')}`,[2,3])},
  act:choiceAct(PRIX)};
 
 /* Mime */
@@ -808,20 +864,20 @@ G.mime={name:'Mime en 3 manches',tag:'décris, un mot, mime',c:'#ff3d8b',icon:'h
  st:()=>({deck:[],pile:[],m:1,team:0,on:false,show:true,size:30,turn:0}),
  view(st){
   const t0=()=>S.teams[st.team%S.teams.length];
-  if(!st.deck.length)return shell('mime',`<p class="big">Combien de cartes ?</p><p>Compte environ 5 cartes par joueur. Le paquet est tiré au hasard parmi ${MOTS.length} mots des années 90 et 2000 (niveau ${LVN[S.lvl||0]}).</p><div class="pills">${[20,30,40,50].map(n=>btn('size',n+' cartes','',n).replace('<button',`<button aria-pressed="${st.size===n}"`)).join('')}</div><p class="note">Plus pratique : le paquet sur un téléphone. Ouvre cette page sur un téléphone, menu « Manette », onglet « Mime ». Le téléphone passe de main en main, la télé garde le chrono et les scores.</p>`,btn('deal','Distribuer ici, sur la télé','pri')+btn('phone','Le paquet est sur un téléphone','yel'));
-  if(st.deck[0]==='📱')return shell('mime',`<p class="kick">Paquet sur téléphone</p><p class="big">À vous : ${esc(t0().n)}</p><p class="mid">Le joueur prend le téléphone, son équipe se prépare. Go lance le chrono de la télé, le téléphone a le sien.</p><p class="ok-msg">À la fin du tour, le téléphone affiche le nombre de cartes trouvées : donne autant de points.</p>`,`${btn('go2','Go ! 30 s','pri')}${btn('nextteam','Équipe suivante','')}${btn('reset','Revenir au choix du paquet','ghost')}`,[1,2,3,4,5]);
+  if(!st.deck.length)return shell('mime',`<p class="big">Où est le paquet ?</p><p>${st.size} cartes tirées au hasard parmi ${MOTS.length} mots des années 90 et 2000 (niveau ${LVN[S.lvl||0]}).</p><p class="note">Plus pratique : le paquet sur un téléphone. Ouvre cette page sur un téléphone, menu « Manette », onglet « Mime ». Le téléphone passe de main en main, la télé garde le chrono et les scores.</p>`,btn('deal','Distribuer ici, sur la télé','pri')+btn('phone','Le paquet est sur un téléphone','yel'));
+  if(st.deck[0]==='📱')return shell('mime',`<p class="kick">Paquet sur téléphone</p><p class="big">À vous : ${esc(t0().n)}</p><p class="mid">Le joueur prend le téléphone, son équipe se prépare. Go lance le chrono de la télé, le téléphone a le sien.</p><p class="ok-msg">À la fin du tour, le téléphone affiche le nombre de cartes trouvées : donne autant de points.</p>`,`${btn('go2','Go ! '+cfg('mime').tm+' s','pri')}${btn('nextteam','Équipe suivante','')}${btn('reset','Revenir au choix du paquet','ghost')}`,[1,2,3,4,5]);
   const t=t0(),names=['Décris','Un seul mot','Mime'];
   if(!st.pile.length)return shell('mime',`<p class="big">${st.m<3?'Manche '+st.m+' terminée':'Partie terminée !'}</p><p class="mid">${st.m<3?'Prochaine manche : '+names[st.m]+'. On garde les mêmes cartes.':'Toutes les cartes sont tombées trois fois. Bravo.'}</p>`,st.m<3?btn('nextm','Manche suivante','pri'):btn('reset','Nouvelle partie','pri'),[1]);
   const w=st.pile[0];
   return shell('mime',`<p class="kick">Manche ${st.m} : ${names[st.m-1]} · ${st.pile.length} carte${st.pile.length>1?'s':''} restante${st.pile.length>1?'s':''}</p><p class="mid">À vous : <b>${esc(t.n)}</b></p>${st.on?`<div class="secret">${onPhone()?`<p class="mid">Le mot est sur le téléphone de ${esc(NET.cur.act.name)}</p>`:st.show?`<p class="big">${esc(w)}</p>`:`<p class="mid">Mot caché</p>`}</div>`:`<p class="ok-msg">Quand le joueur est prêt, lance le tour. Le chrono part tout de suite.</p>`}`,
-   st.on?`${btn('found','Trouvé ! +1','yel')}${btn('pass','Passer','')}${btn('show',st.show?'Cacher le mot':'Montrer le mot','ghost')}`:btn('go','Go ! 30 s','pri'),[1]);
+   st.on?`${btn('found','Trouvé ! +1','yel')}${btn('pass','Passer','')}${btn('show',st.show?'Cacher le mot':'Montrer le mot','ghost')}`:btn('go','Go ! '+cfg('mime').tm+' s','pri'),[1]);
  },
  act:{size(st,v){st.size=+v},deal(st){st.deck=shuffle(MOTS).slice(0,st.size);st.pile=shuffle(st.deck);st.m=1;st.on=false},
-  go(st){if(st.on)return;st.on=true;st.show=false;timer(30,()=>{st.on=false;st.tc=(st.tc||0)+1;st.team=(st.team+1)%S.teams.length;save();render();toast('Temps écoulé ! À vous : '+S.teams[st.team].n)})},
+  go(st){if(st.on)return;st.on=true;st.show=false;timer(cfg('mime').tm,()=>{st.on=false;st.tc=(st.tc||0)+1;st.team=(st.team+1)%S.teams.length;save();render();toast('Temps écoulé ! À vous : '+S.teams[st.team].n)})},
   found(st){if(!st.on)return;award(st.team%S.teams.length,1);st.pile.shift();if(!st.pile.length){stopTimer();st.on=false;st.tc=(st.tc||0)+1;st.team=(st.team+1)%S.teams.length}},
   pass(st){if(!st.on)return;if(st.pile.length>1)st.pile.push(st.pile.shift());else toast('Dernière carte, impossible de passer')},
   show(st){st.show=!st.show},
-  nextm(st){st.m++;st.pile=shuffle(st.deck)},phone(st){st.deck=['📱'];st.pile=[];st.on=false},go2(st){timer(30,()=>{st.team=(st.team+1)%S.teams.length;save();render();toast('Temps écoulé ! Au tour de '+S.teams[st.team].n)})},nextteam(st){stopTimer();st.team=(st.team+1)%S.teams.length},reset(st){st.deck=[];st.pile=[];st.m=1;st.on=false},
+  nextm(st){st.m++;st.pile=shuffle(st.deck)},phone(st){st.deck=['📱'];st.pile=[];st.on=false},go2(st){timer(cfg('mime').tm,()=>{st.team=(st.team+1)%S.teams.length;save();render();toast('Temps écoulé ! Au tour de '+S.teams[st.team].n)})},nextteam(st){stopTimer();st.team=(st.team+1)%S.teams.length},reset(st){st.deck=[];st.pile=[];st.m=1;st.on=false},
   next(){},prev(){}}};
 
 /* Manette (téléphone) */
@@ -886,11 +942,11 @@ async function openRoom(){
  pr.on('connection',c=>{c.on('open',()=>{NET.conns.set(c.peer,c);syncOne(c,NET.cur||netMode())});c.on('data',d=>hostMsg(c,d));c.on('close',()=>{NET.conns.delete(c.peer);delete NET.pl[c.peer];render()})});
 }
 function netMode(){
- const g=G[cur];if(!g||cur==='manette')return{mode:'idle'};const st=gs(cur,g.st);
- if(cur==='blindtest'||cur==='dessins'||cur==='paroles'){const key=cur+':'+(cur==='paroles'?(st.src||'')+(song(st)||{}).id:st.mode+(st.r||0)+'-'+(st.mode==='files'?st.f:(cur==='blindtest'&&BT[st.r]&&BT[st.r].pl?(st.cur||{}).id:st.i)));return{mode:'buzz',key,lock:NET.lock&&NET.lock.key===key?NET.lock:null}}
- if(cur==='quiz'||cur==='repliques'){const D=cur==='quiz'?QUIZ:REP,d=D[st.i];if(!d)return{mode:'idle'};return{mode:'choice',key:cur+':'+(S.lvl||0)+(S.qth||'')+':'+st.i+':'+d[0].length,q:d[0],ch:d[1],rev:!!st.rev,ok:d[2],pts:d[4]||1}}
+ const g=G[cur];if(!g||cur==='manette')return{mode:'idle'};const st=gs(cur,g.st);if(SETUP[cur]&&!st.ready)return{mode:'idle'};
+ if(cur==='blindtest'||cur==='dessins'||cur==='paroles'){const key=cur+':'+(cur==='paroles'?(song(st)||{}).id:cur==='blindtest'?(st.mode==='files'?'f'+st.f:(G.blindtest.cur(st)||{}).id):st.mode+'-'+(st.mode==='files'?st.f:st.i));return{mode:'buzz',key,lock:NET.lock&&NET.lock.key===key?NET.lock:null}}
+ if(cur==='quiz'||cur==='repliques'){const D=cur==='quiz'?QUIZ:REP,d=D[st.i];if(!d)return{mode:'idle'};return{mode:'choice',key:cur+':'+st.i+':'+d[0],q:d[0],ch:d[1],rev:!!st.rev,ok:d[2],pts:cfg(cur).pts==='one'?1:(d[4]||1)}}
  if(cur==='prix'){const pz=PRIX[st.i];return{mode:'number',key:'prix:'+st.i,q:pz[0]+' ('+pz[1]+')',unit:pz[2].includes('€')?'€':'F',rev:!!st.rev,ok:num(pz[2])}}
- if(cur==='fredonne'){const ti=st.team%S.teams.length;return{mode:'secret',kind:'fred',key:'fred:'+(st.src||'')+st.i,team:ti,act:activeP(ti,st.i),word:fredWord(st),on:true}}
+ if(cur==='fredonne'){const ti=st.i%S.teams.length;return{mode:'secret',kind:'fred',key:'fred:'+fredWord(st)+st.i,team:ti,act:activeP(ti,st.i),word:fredWord(st),on:true}}
  if(cur==='mime'&&st.deck.length&&st.deck[0]!=='📱'&&st.pile.length){const ti=st.team%S.teams.length;return{mode:'secret',kind:'mime',key:'mime:'+(st.tc||0),team:ti,act:activeP(ti,st.tc||0),word:st.on?st.pile[0]:null,on:!!st.on,m:st.m}}
  return{mode:'idle'};
 }
@@ -938,7 +994,7 @@ async function phoneJoin(){
  const pr=new Peer(undefined,{debug:0});NET.me=pr;
  pr.on('open',()=>{const c=pr.connect(PFX+code.toLowerCase(),{reliable:true});
   c.on('open',()=>{NET.host=c;NET.was=1;NET.status='';if(ME.team!=null)psend({t:'hello',name:ME.name,team:ME.team,pid:PID});render()});
-  c.on('data',d=>{if(d&&d.t==='st'){const was=NET.st&&NET.st.lock;NET.st=d;if(d.lock&&!was&&navigator.vibrate)try{navigator.vibrate(d.lock.me?[80,40,80]:200)}catch(e){}render()}});
+  c.on('data',d=>{if(d&&d.t==='st'){const was=NET.st&&NET.st.lock;NET.st=d;if(d.myTeam!=null&&ME.team!=null&&d.myTeam!==ME.team){ME.team=d.myTeam;saveMe()}if(d.lock&&!was&&navigator.vibrate)try{navigator.vibrate(d.lock.me?[80,40,80]:200)}catch(e){}render()}});
   c.on('close',()=>{NET.host=null;NET.status='Connexion perdue, on réessaie…';render();setTimeout(phoneJoin,2500)})});
  pr.on('error',e=>{if(NET.was&&!NET.host){NET.status='La télé ne répond plus, on réessaie…';render();setTimeout(phoneJoin,3000);return}NET.status=e.type==='peer-unavailable'?'Code introuvable. Vérifie le code affiché sur la télé.':'Erreur de connexion ('+e.type+')';render()});
 }
@@ -995,7 +1051,7 @@ function render(){
  const g=G[id];
  if(NET.peer){NET.cur=netMode();autoAward()}
  let html;
- if(id==='joueur')html=phoneView();else if(g)html=g.view(gs(id,g.st));else if(id==='classement')html=ranking();else html=home();
+ if(id==='joueur')html=phoneView();else if(g){const st=gs(id,g.st);html=SETUP[id]&&!st.ready?setupView(id):g.view(st)}else if(id==='classement')html=ranking();else html=home();
  $('#app').innerHTML=html;board();document.body.classList.toggle('phone',id==='manette'||id==='joueur');document.body.classList.toggle('player',id==='joueur');
  syncAll();
  if(T)tick();
@@ -1007,6 +1063,9 @@ function act(name,v,el){
  if(name==='timer'){timer(+v);return}
  if(name==='openroom'){openRoom();return}
  if(name==='lvl'){setLvl(v);save();render();return}
+ if(SETUP[cur]&&setupAct(name,v)){save();render();return}
+ if(name==='mvp'){const p=NET.pl[v];if(p){p.team=(p.team+1)%S.teams.length;render()}return}
+ if(name==='mixp'){shuffle(Object.values(NET.pl)).forEach((p,i)=>p.team=i%S.teams.length);toast('Équipes mélangées');render();return}
  if(name==='unlock'){NET.lock=null;if(player.src&&player.currentTime>0&&player.currentTime<player.duration)player.play().catch(()=>{});render();return}
  if(name==='jjoin'){phoneJoin();return}
  if(name==='jteam'){ME.team=+v<0?null:+v;saveMe();if(ME.team!=null)psend({t:'hello',name:ME.name,team:ME.team,pid:PID});else NET.st&&(NET.st.myTeam=null);render();return}
@@ -1015,7 +1074,7 @@ function act(name,v,el){
  if(name==='jnum'){const i=$('#j-num');const val=i&&i.value.trim();if(val&&NET.st){psend({t:'ans',key:NET.st.key,v:val});NET.st.teamAns=val;render()}return}
  if(name==='jcmd'){psend({t:'cmd',c:v});return}
  if(name==='addteam'){if(S.teams.length<6){const used=S.teams.map(t=>t.c);const c=[0,1,2,3,4,5].find(k=>!used.includes(k))??0;S.teams.push({n:'Équipe '+(S.teams.length+1),c,s:0})}}
- else if(name==='delteam'){const d=+v;S.teams.splice(d,1);S.log=S.log.filter(l=>l[0]!==d).map(l=>[l[0]>d?l[0]-1:l[0],l[1]])}
+ else if(name==='delteam'){const d=+v;S.teams.splice(d,1);Object.values(NET.pl).forEach(p=>{if(p.team>=d)p.team=Math.max(0,p.team-1)});S.log=S.log.filter(l=>l[0]!==d).map(l=>[l[0]>d?l[0]-1:l[0],l[1]])}
  else if(name==='color'){const t=S.teams[+v];const used=S.teams.filter(x=>x!==t).map(x=>x.c%COL.length);for(let k=1;k<=COL.length;k++){const c=(t.c+k)%COL.length;if(!used.includes(c)){t.c=c;break}}}
  else if(name==='resetsc'){if(!SURE.reset){SURE.reset=1;toast('Clique encore pour remettre à zéro');setTimeout(()=>SURE.reset=0,3000);return}SURE.reset=0;S.teams.forEach(t=>t.s=0);S.log=[];toast('Scores à zéro')}
  else if(g&&g.act&&g.act[name]){const r=g.act[name].call(g.act,gs(cur,g.st),v,el);if(r&&r.then){r.then(()=>{save();render()});return}if(r==='keep')return}
@@ -1024,12 +1083,12 @@ function act(name,v,el){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){e.preventDefault();act(b.dataset.act,b.dataset.v||'',b)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ly==='full'){render();return}if(t.matches('input[type=file][data-k]')){addFiles(t.files,t.dataset.k);t.value=''}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.me){ME[t.dataset.me]=t.dataset.me==='code'?t.value.toUpperCase():t.value.trim();saveMe();return}if(t.dataset.ard){gs('manette',G.manette.st).txt=t.value;save();return}if(t.dataset.ly){lyr(song(S.g.paroles).id)[t.dataset.ly]=t.value;save();return}if(t.dataset.team!==undefined){const tm=S.teams[+t.dataset.team];if(tm){tm.n=t.value.trim()||'Équipe '+(+t.dataset.team+1);save();board()}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.me){ME[t.dataset.me]=t.dataset.me==='code'?t.value.toUpperCase():t.value.trim();saveMe();return}if(t.dataset.ard){gs('manette',G.manette.st).txt=t.value;save();return}if(t.dataset.ly){lyr(song(S.g.paroles).id)[t.dataset.ly]=t.value;save();return}if(t.dataset.tm!==undefined){const tm=S.teams[+t.dataset.tm];if(tm){tm.m=t.value;save()}return}if(t.dataset.team!==undefined){const tm=S.teams[+t.dataset.team];if(tm){tm.n=t.value.trim()||'Équipe '+(+t.dataset.team+1);save();board()}}});
 document.addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(d){e.preventDefault();d.classList.remove('over');addFiles(e.dataTransfer.files,d.dataset.k)}});
 document.addEventListener('keydown',e=>{if(cur==='joueur')return;if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.target.closest('input,textarea,select'))return;
- const k=e.key;if(/^[1-6]$/.test(k)&&S.teams[k-1]){award(k-1,1);return}if(k==='z'||k==='Z'){undo();return}if(!G[cur])return;
+ const k=e.key;if(/^[1-6]$/.test(k)&&S.teams[k-1]){award(k-1,1);return}if(k==='z'||k==='Z'){undo();return}if(!G[cur])return;if(SETUP[cur]&&!gs(cur,G[cur].st).ready)return;
  if(k==='ArrowRight'){e.preventDefault();act('next')}else if(k==='ArrowLeft'){e.preventDefault();act('prev')}else if(k===' '){e.preventDefault();act(cur==='dessins'?'more':G[cur].act.rev?'rev':(cur==='mime'?'pass':'show'))}else if((k==='t'||k==='T')&&cur!=='mime'){const b=document.querySelector('.ctl [data-act=timer]');timer(b?+b.dataset.v:(G[cur].tm||30))}});
 player.addEventListener('ended',()=>render());
 $('#undo').onclick=undo;
