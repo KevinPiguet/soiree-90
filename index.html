@@ -2149,8 +2149,22 @@ async function openRoom(again){
  pr.on('open',()=>{NET.opening=0;if(NET.peer===pr)return;NET.peer=pr;NET.code=code;S.room=code;save();NET.status='';render()});
  pr.on('error',e=>{if(NET.peer||NET.opening!==pr)return;NET.opening=0;try{pr.destroy()}catch(x){}const tk=e.type==='unavailable-id';if(S.room)roomRetry(tk?'On reprend la salle '+S.room+', ça peut prendre une minute et demie. Si l’appli est ouverte dans un autre onglet, ferme-le.':'Pas de connexion. On réessaie tout seul avec le code '+S.room+'.');else if(tk)openRoom();else{NET.status='Connexion impossible ('+e.type+'). Vérifie internet.';render()}});
  pr.on('disconnected',()=>setTimeout(()=>{try{pr.reconnect()}catch(e){}},1500));
- pr.on('connection',c=>{c.on('open',()=>{NET.conns.set(c.peer,c);syncOne(c,NET.cur||netMode())});c.on('data',d=>hostMsg(c,d));c.on('close',()=>{NET.conns.delete(c.peer);delete NET.pl[c.peer];render()})});
+ pr.on('connection',c=>{c.on('open',()=>{if(NET.conns.get(c.peer)?.relay)return;NET.conns.set(c.peer,c);syncOne(c,NET.cur||netMode())});c.on('data',d=>{if(NET.conns.get(c.peer)===c)hostMsg(c,d)});c.on('close',()=>{if(NET.conns.get(c.peer)===c)dropConn(c)})});
+ relayHost(pr);
 }
+/* liaison de secours : quand le réseau d'un téléphone bloque la liaison directe (WebRTC), les messages passent par le serveur PeerJS qui sert déjà à se trouver */
+const rlySend=(pr,dst,s90,d)=>{try{pr.socket.send({type:'CANDIDATE',dst,payload:{s90,d}})}catch(e){}};
+const rlyOn=(pr,f)=>pr.socket&&pr.socket.on&&pr.socket.on('message',m=>{if(m&&m.src&&m.payload&&m.payload.s90)f(m.src,m.payload.s90,m.payload.d)});
+function dropConn(c){NET.conns.delete(c.peer);delete NET.pl[c.peer];render()}
+function relayHost(pr){let echo=Date.now(),kick=0;
+ rlyOn(pr,(id,k,d)=>{if(k==='echo'){echo=Date.now();return}let c=NET.conns.get(id);
+  if(k==='open'){if(c&&!c.relay)return;if(!c){c={peer:id,relay:1,open:true,last:'',send(o){const j=JSON.stringify(o);if(j===this.last)return;this.last=j;rlySend(pr,id,'d',o)},close(){this.open=false;rlySend(pr,id,'close')}};NET.conns.set(id,c)}c.at=Date.now();c.last='';syncOne(c,NET.cur||netMode());return}
+  if(k==='d'){if(!c||!c.relay){if(!c)rlySend(pr,id,'close');return}c.at=Date.now();c.last='';hostMsg(c,d);return}
+  if(k==='close'&&c&&c.relay)dropConn(c)});
+ const iv=setInterval(()=>{if(pr.destroyed||NET.peer&&NET.peer!==pr){clearInterval(iv);return}if(NET.peer!==pr)return;const now=Date.now();
+  NET.conns.forEach(c=>{if(c.relay&&now-c.at>25000)dropConn(c)});
+  /* la télé vérifie que le serveur lui répond encore, sinon les nouveaux téléphones ne pourraient plus entrer */
+  if(pr.disconnected){echo=now;return}if(now-echo>35000&&now-kick>35000){kick=echo=now;try{pr.disconnect()}catch(e){}return}rlySend(pr,pr.id,'echo')},8000)}
 function netMode(){
  const g=G[cur];if(!g||cur==='manette')return{mode:'idle'};const st=gs(cur,g.st);if(SETUP[cur]&&!st.ready)return{mode:'idle'};
  if(cur==='blindtest'||cur==='dessins'||cur==='paroles'){const key=cur+':'+(cur==='paroles'?(song(st)||{}).id:cur==='blindtest'?(st.mode==='files'?'f'+st.f:(G.blindtest.cur(st)||{}).id):st.mode+'-'+(st.mode==='files'?st.f:st.i));let ans='';if(st.rev){if(cur==='blindtest'){if(st.mode==='files'){const m=MEDIA.audio[st.f];ans=m?clean(m.name):''}else{const it=G.blindtest.cur(st);ans=it?it.t+(it.a&&!genArt(it.a)&&!it.g?' – '+it.a:''):''}}else if(cur==='dessins'){if(st.mode==='files'){const m=MEDIA.image[st.f];ans=m?clean(m.name):''}else ans=(DA[st.i]||[''])[0]}else{const p=song(st);ans=p?lyr(p.id).b||p.t:''}}
@@ -2219,18 +2233,28 @@ setInterval(()=>{if(location.hash!=='#joueur'||!NET.was)return;if(NET.host){psen
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||location.hash!=='#joueur'||!NET.was)return;if(!NET.host||Date.now()-(NET.rx||0)>5000)phoneKick();else psend({t:'ping'})});
 function psend(o){try{NET.host&&NET.host.open&&NET.host.send(o)}catch(e){}}
 function rejoin(ms){clearTimeout(NET.rj);NET.rj=setTimeout(phoneJoin,ms)}
-function phoneKick(){try{NET.host&&NET.host.close()}catch(e){}NET.host=null;try{NET.me&&NET.me.destroy()}catch(e){}NET.me=null;rejoin(300)}
-async function phoneJoin(){clearTimeout(NET.rj);NET.rj=0;if(NET.joining)return;NET.joining=1;setTimeout(()=>{NET.joining=0},6000);
+function phoneKick(){try{NET.host&&NET.host.close()}catch(e){}NET.host=null;try{NET.me&&NET.me.destroy()}catch(e){}NET.me=null;NET.joining=0;rejoin(300)}
+async function phoneJoin(){clearTimeout(NET.rj);NET.rj=0;if(NET.joining)return;
  const code=(ME.code||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){NET.status='Le code fait 4 lettres.';render();return}
+ const J=NET.joining={},mine=()=>NET.joining===J;let pr=null,dead=0;
+ /* jamais d'attente sans fin : au bout de 16 s, on dit quoi faire (ou on réessaie si on jouait déjà) */
+ const fail=m=>{if(!mine())return;NET.joining=0;dead=1;clearTimeout(J.w);clearTimeout(J.r);try{pr&&pr.destroy()}catch(e){}if(NET.was){NET.status='La télé ne répond plus, on réessaie…';render();rejoin(3000)}else{NET.status=m;render()}};
+ J.w=setTimeout(()=>fail('Ça ne passe pas sur ce réseau. Passe du Wi-Fi à la 4G (ou l’inverse), coupe le VPN, puis touche « Rejoindre ».'),16000);
  NET.status='Connexion…';render();
- try{await loadPeer()}catch(e){NET.status='La connexion ne peut pas se charger. Vérifie internet.';render();return}
+ try{await loadPeer()}catch(e){fail('La connexion ne peut pas se charger. Vérifie internet.');return}
+ if(!mine())return;
  if(NET.me){try{NET.me.destroy()}catch(e){}}
- const pr=new Peer(undefined,{debug:0});NET.me=pr;
- pr.on('open',()=>{const c=pr.connect(PFX+code.toLowerCase(),{reliable:true});
-  c.on('open',()=>{NET.joining=0;NET.host=c;NET.was=1;NET.status='';NET.rx=Date.now();if(ME.team!=null)psend({t:'hello',name:ME.name,team:ME.team,pid:PID});render()});
-  c.on('data',d=>{NET.rx=Date.now();if(d&&d.t==='st'){bacSync(d);if(!ansSync(d)&&NET.st&&JSON.stringify(NET.st)===JSON.stringify(d))return}if(d&&d.t==='st'&&d.mode==='bac'&&NET.st&&NET.st.key===d.key&&NET.st.ph===d.ph&&document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.bac!=null){NET.st=d;return}if(d&&d.t==='st'){const was=NET.st&&NET.st.lock;NET.st=d;if(d.myTeam!=null&&ME.team!=null&&d.myTeam!==ME.team){ME.team=d.myTeam;saveMe();NET.bd={};NET.be={}}if(d.lock&&!was&&navigator.vibrate)try{navigator.vibrate(d.lock.me?[80,40,80]:200)}catch(e){}render()}});
-  c.on('close',()=>{if(NET.host!==c)return;NET.host=null;NET.status='Connexion perdue, on se reconnecte…';render();rejoin(1500)})});
- pr.on('error',e=>{NET.joining=0;if(NET.was&&!NET.host){NET.status='La télé ne répond plus, on réessaie…';render();rejoin(3000);return}NET.status=e.type==='peer-unavailable'?'Code introuvable. Vérifie le code affiché sur la télé.':'Erreur de connexion ('+e.type+')';render()});
+ pr=new Peer(PFX+'j'+Math.random().toString(36).slice(2,12)+Date.now().toString(36),{debug:0});NET.me=pr;const tv=PFX+code.toLowerCase();let c=null,asked=0;
+ const got=d=>{NET.rx=Date.now();if(d&&d.t==='st'){bacSync(d);if(!ansSync(d)&&NET.st&&JSON.stringify(NET.st)===JSON.stringify(d))return}if(d&&d.t==='st'&&d.mode==='bac'&&NET.st&&NET.st.key===d.key&&NET.st.ph===d.ph&&document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.bac!=null){NET.st=d;return}if(d&&d.t==='st'){const was=NET.st&&NET.st.lock;NET.st=d;if(d.myTeam!=null&&ME.team!=null&&d.myTeam!==ME.team){ME.team=d.myTeam;saveMe();NET.bd={};NET.be={}}if(d.lock&&!was&&navigator.vibrate)try{navigator.vibrate(d.lock.me?[80,40,80]:200)}catch(e){}render()}};
+ const up=h=>{if(!mine()||dead)return false;NET.joining=0;clearTimeout(J.w);clearTimeout(J.r);NET.host=h;NET.was=1;NET.rly=!!h.relay;NET.status='';NET.rx=Date.now();if(ME.team!=null)psend({t:'hello',name:ME.name,team:ME.team,pid:PID});render();return true};
+ const lost=h=>{if(NET.host!==h)return;NET.host=null;NET.status='Connexion perdue, on se reconnecte…';render();rejoin(1500)};
+ const H={relay:1,open:true,send(o){rlySend(pr,tv,'d',o)},close(){this.open=false;rlySend(pr,tv,'close')}};
+ const ask=()=>{if(!mine()||dead||asked||!pr.open)return;asked=1;NET.status='Connexion par la liaison de secours…';render();rlySend(pr,tv,'open')};
+ rlyOn(pr,(id,k,d)=>{if(id!==tv||!asked)return;if(k==='d'){if(NET.host!==H&&!up(H))return;if(c){const x=c;c=null;try{x.close()}catch(e){}}got(d)}else if(k==='close')lost(H)});
+ pr.on('open',()=>{if(!mine())return;if(NET.rly){ask();return}
+  const x=c=pr.connect(tv,{reliable:true});J.r=setTimeout(ask,5000);
+  x.on('open',()=>{if(c===x&&!up(x))try{x.close()}catch(e){}});x.on('data',d=>{if(NET.host===x)got(d)});x.on('error',()=>{if(!x.open)ask()});x.on('close',()=>lost(x))});
+ pr.on('error',e=>{if(!mine())return;if(e.type==='webrtc'){ask();return}fail(e.type==='peer-unavailable'?'Code introuvable. Vérifie le code affiché sur la télé.':e.type==='browser-incompatible'?'Ce navigateur ne marche pas ici. Ouvre la page dans Safari ou Chrome.':'Erreur de connexion ('+e.type+'). Vérifie internet, puis réessaie.')});
 }
 /* petit bac : la liste est commune à l'équipe. On n'envoie que les cases modifiées, et on les garde en attente tant que la télé ne les a pas confirmées. */
 const bacEd=k=>(NET.be||(NET.be={}))[k]||(NET.be[k]={});
