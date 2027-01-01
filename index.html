@@ -43,12 +43,6 @@ footer#board{flex:none;position:sticky;bottom:0;background:#111;color:#fff;paddi
 .hero h1{font-size:clamp(36px,5.4vw,84px);color:#111;text-shadow:4px 4px 0 var(--yel)}
 :root:not([data-theme=light]) .hero h1{color:light-dark(#111,#fff);text-shadow:4px 4px 0 light-dark(var(--yel),var(--pink))}
 .hero p{max-width:34em;font-size:1.1em}
-.tv{position:relative;width:100%;max-width:620px;justify-self:center}
-.tv svg{width:100%;height:auto;display:block}
-.screen{position:absolute;left:12.5%;top:17%;width:58%;height:57%;display:grid;place-content:center;text-align:center;color:#9ff7ee;font-family:Bungee,sans-serif;border-radius:9%;overflow:hidden}
-.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgb(0 0 0/.22) 0 2px,transparent 2px 5px);pointer-events:none}
-.screen small{font:600 clamp(11px,1.1vw,16px) Rubik,sans-serif;letter-spacing:0;color:#d7fffa}
-.screen b{font-size:clamp(22px,3.6vw,56px);font-weight:400;line-height:1.05;text-shadow:0 0 18px #3ff3e3}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin-top:8px}
 .tile{display:flex;flex-direction:column;gap:6px;background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--sh);text-decoration:none;overflow:hidden;transition:transform .12s}
 .tile:hover,.tile:focus-visible{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 var(--sh);outline:none}
@@ -162,7 +156,6 @@ textarea{font:max(16px,1em) Rubik,sans-serif;width:100%;padding:.5em .7em;border
 @media(max-width:760px){.pts{top:-14px;right:10px;font-size:1em}.hero{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.rank .r{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em}}
 
 /* télé : tout tient sur un écran, sans scroll */
-.cdb{background:#111;color:#9ff7ee;font-family:Bungee,sans-serif;border-radius:14px;padding:6px 16px;display:flex;flex-direction:column;align-items:center;line-height:1.05;border:3px solid var(--line);box-shadow:4px 4px 0 var(--sh)}.cdb small{font:600 .7em Rubik,sans-serif;color:#d7fffa}.cdb b{font-weight:400;font-size:1.5em;text-shadow:0 0 14px #3ff3e3}
 .htitle{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}.htitle h1{font-size:clamp(28px,4.6vw,64px);color:light-dark(#111,#fff);text-shadow:4px 4px 0 light-dark(var(--yel),var(--pink))}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(14px,2vw,32px)}
 .hl,.hr{display:flex;flex-direction:column;gap:14px;min-height:0}
@@ -209,7 +202,7 @@ textarea{font:max(16px,1em) Rubik,sans-serif;width:100%;padding:.5em .7em;border
  body.fit .hl,body.fit .hr{overflow:hidden}
  body.fit .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--k)*1.6vh)}
  body.fit .tile .lab{padding:calc(var(--k)*1vh) 12px}body.fit .tile .lab svg{width:min(44px,5vh);height:min(44px,5vh)}body.fit .tile p{font-size:.8em;padding:2px 12px 1.2vh;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
- body.fit .htitle h1{font-size:calc(var(--k)*clamp(26px,6vh,64px))}
+ body.fit .htitle h1{font-size:calc(var(--k)*clamp(26px,min(8vh,4.4vw),88px))}
  body.fit main>section.band>.wrap.hgrid{max-width:min(2100px,96vw)}
  body.fit .tiles{flex:1 1 auto;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
  body.fit .tile{min-height:0}body.fit .tile p{flex:none}
@@ -389,7 +382,7 @@ body:is([data-game=blindtest],[data-game=paroles],[data-game=repliques]) .stage.
  body.fit .tiles.all .tile h3{font-size:calc(var(--k)*clamp(13px,2.4vh,30px))}body.fit .tiles.all .tile .lab{padding:6px 10px;gap:4px}body.fit .tiles.all .tile .lab svg{width:min(40px,5vh);height:min(40px,5vh)}
  body.fit .hteams .team{gap:6px}body.fit .hteams .team input{padding:4px 8px;font-size:max(13px,calc(var(--k)*2.3vh))}body.fit .hteams .team .ghost{padding:2px 8px}
  body.fit .tiles .tile p{margin-block:calc(var(--k)*1.1vh)}
- body.fit .htitle{flex-wrap:nowrap}body.fit .htitle h1{white-space:nowrap}
+ body.fit .htitle{flex-wrap:nowrap;padding-top:.5em}body.fit .htitle h1{white-space:nowrap}
  body.fit .hl,body.fit .hr{padding-inline-end:8px}body.fit .stage>p{margin:0}body.fit .wrap.panel{--k:1}
  body.fit .stage.prep .pills{gap:8px}body.fit .stage.prep .pills button{min-height:calc(var(--k)*38px);padding:.2em .8em}body.fit .tiles.all .tile p{display:none}
 }
@@ -2301,32 +2294,12 @@ ${btn('jjoin','Rejoindre','pri')}${NET.status?`<p class="ok-msg">${esc(NET.statu
 }
 
 /* ---------- vues ---------- */
-function countdown(){const n=new Date();let y=n.getFullYear();let tgt=new Date(y+1,0,1,0,0,0);const ms=tgt-n;
- if(n.getMonth()===0&&n.getDate()===1)return['Bonne année',String(y)];
- const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
- return d>0?['Minuit dans',`${d} j ${h} h`]:['Minuit dans',`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`]}
-const tv=()=>{const c=countdown();return `<div class="tv"><svg viewBox="0 0 400 330" aria-hidden="true">
-<line x1="200" y1="44" x2="140" y2="2" stroke="#111" stroke-width="5" stroke-linecap="round"/><line x1="200" y1="44" x2="270" y2="6" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="140" cy="4" r="6" fill="var(--pink)" stroke="#111" stroke-width="3"/><circle cx="270" cy="7" r="6" fill="var(--yel)" stroke="#111" stroke-width="3"/>
-<ellipse cx="205" cy="318" rx="170" ry="10" fill="rgb(0 0 0/.25)"/>
-<rect x="88" y="288" width="224" height="26" rx="8" fill="#2b2b2b" stroke="#111" stroke-width="4"/>
-<rect x="14" y="40" width="372" height="256" rx="34" fill="#cfc8b8" stroke="#111" stroke-width="5"/>
-<path d="M14 230h372v32a34 34 0 0 1-34 34H48a34 34 0 0 1-34-34z" fill="#b3ab99"/>
-<rect x="14" y="40" width="372" height="256" rx="34" fill="none" stroke="#111" stroke-width="5"/>
-<rect x="38" y="62" width="250" height="208" rx="30" fill="#0c2a2c" stroke="#111" stroke-width="5"/>
-<rect x="38" y="62" width="250" height="208" rx="30" fill="url(#gl)"/>
-<path d="M60 84q40-14 90-10" stroke="#fff" stroke-opacity=".35" stroke-width="7" fill="none" stroke-linecap="round"/>
-<circle cx="337" cy="98" r="20" fill="#2b2b2b" stroke="#111" stroke-width="4"/><line x1="337" y1="98" x2="349" y2="88" stroke="#ddd" stroke-width="4" stroke-linecap="round"/>
-<circle cx="337" cy="152" r="20" fill="#2b2b2b" stroke="#111" stroke-width="4"/><line x1="337" y1="152" x2="326" y2="140" stroke="#ddd" stroke-width="4" stroke-linecap="round"/>
-${[0,1,2,3].map(k=>`<rect x="314" y="${190+k*11}" width="46" height="5" rx="2" fill="#111"/>`).join('')}
-<circle cx="337" cy="254" r="6" fill="var(--pink)" stroke="#111" stroke-width="3"/>
-<defs><radialGradient id="gl" cx=".45" cy=".45" r=".7"><stop offset="0" stop-color="#1fc9bd" stop-opacity=".55"/><stop offset="1" stop-color="#0c2a2c" stop-opacity="0"/></radialGradient></defs>
-</svg><div class="screen" id="cd"><small>${c[0]}</small><b>${c[1]}</b></div></div>`};
-function home(){const c=countdown();
+function home(){
  let room;if(NET.peer){let qr='';try{if(window.qrcode){const q=qrcode(0,'M');q.addData(joinUrl());q.make();qr=q.createSvgTag({cellSize:6,margin:2,scalable:true})}}catch(e){}
   room=`<div class="panel hroom"><div class="qr">${qr}</div><div><p class="kick">Téléphones : code de la salle</p><p class="code">${esc(NET.code)}</p><p class="note">Scanne le QR code, ou ouvre ${esc(joinBase())}#joueur et tape le code.</p></div></div>`}
  else room=`<div class="panel"><div class="sec"><h2>Les téléphones</h2>${NET.rt||NET.opening&&S.room?btn('newroom','Changer de code','ghost'):btn('openroom','Connecter','pri')}</div><p class="note">Chacun rejoint avec son téléphone : buzzer, réponses en secret, points donnés tout seuls.</p>${NET.status?`<p class="ok-msg">${esc(NET.status)}</p>`:''}</div>`;
  const teams=`<div class="panel"><div class="sec"><h2>Les équipes</h2><div class="pills">${S.teams.length<6?btn('addteam','+'):''}${btn('resetsc','Scores à zéro','ghost')}</div></div><div class="hteams">${S.teams.map((t,i)=>{const pl=NET.peer?teamPlayers(i).map(x=>x.name):[];const mem=[t.m,...pl].filter(Boolean).join(', ');return `<div class="team" style="--c:${COL[t.c%COL.length]}"><button type="button" class="dot" data-act="color" data-v="${i}" aria-label="Changer la couleur"></button><input id="team-${i}" data-team="${i}" value="${esc(t.n)}" aria-label="Nom de l’équipe ${i+1}" maxlength="28">${mem?`<span class="pl">${esc(mem)}</span>`:''}${S.teams.length>2?`<button type="button" class="ghost" data-act="delteam" data-v="${i}" aria-label="Supprimer ${esc(t.n)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
- return `<section class="band"><div class="wrap hgrid"><div class="hl"><div class="htitle"><h1>Soirée 90 et 2000</h1><div class="cdb" id="cd"><small>${c[0]}</small><b>${c[1]}</b></div></div>${(()=>{const all=S.more?[...MAIN,...ORDER.filter(x=>!MAIN.includes(x))]:MAIN,n=ORDER.length-MAIN.length,c=S.more?4:3;return `<div class="tiles${S.more?' all':''}" style="--tc:${c};--tr:${Math.ceil(all.length/c)}">${all.map(id=>{const g=G[id];return `<a class="tile" href="#${id}" style="--c:${g.c}"><div class="lab">${ico(g.icon)}<h3>${g.name}</h3></div><p>${HOW[id][0]}</p></a>`}).join('')}</div>${n?`<div class="pills">${btn('more10',S.more?'Moins de jeux':`Plus de jeux (${n})`,'plus')}</div>`:''}`})()}</div><div class="hr">${room}${spBox()}${teams}</div></div></section>`}
+ return `<section class="band"><div class="wrap hgrid"><div class="hl"><div class="htitle"><h1>Soirée 90 et 2000</h1></div>${(()=>{const all=S.more?[...MAIN,...ORDER.filter(x=>!MAIN.includes(x))]:MAIN,n=ORDER.length-MAIN.length,c=S.more?4:3;return `<div class="tiles${S.more?' all':''}" style="--tc:${c};--tr:${Math.ceil(all.length/c)}">${all.map(id=>{const g=G[id];return `<a class="tile" href="#${id}" style="--c:${g.c}"><div class="lab">${ico(g.icon)}<h3>${g.name}</h3></div><p>${HOW[id][0]}</p></a>`}).join('')}</div>${n?`<div class="pills">${btn('more10',S.more?'Moins de jeux':`Plus de jeux (${n})`,'plus')}</div>`:''}`})()}</div><div class="hr">${room}${spBox()}${teams}</div></div></section>`}
 function ranking(){const sorted=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s),max=Math.max(1,...sorted.map(t=>t.s));
  return `<section class="band"><div class="wrap panel"><div class="sec"><h2>${sorted[0].s===0?'Le classement':sorted[1]&&sorted[1].s===sorted[0].s?'Égalité en tête !':'En tête : '+esc(sorted[0].n)}</h2>${btn('resetsc','Remettre à zéro','ghost')}</div><div class="rank">${sorted.map(t=>`<div class="r"><span>${esc(t.n)}</span><div class="bar" style="--c:${COL[t.c%COL.length]};width:${Math.max(4,t.s/max*100)}%"></div><span class="sc">${t.s}</span></div>`).join('')}</div></div></section>`}
 
@@ -2403,7 +2376,6 @@ player.addEventListener('ended',()=>render());
 $('#undo').onclick=undo;
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Plein écran refusé ici : utilise F11'))}catch(e){toast('Plein écran refusé ici : utilise F11')}};
 window.addEventListener('hashchange',render);
-setInterval(()=>{const el=$('#cd');if(el){const c=countdown();el.innerHTML=`<small>${c[0]}</small><b>${c[1]}</b>`}},1000);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
 }
 </script>
